@@ -53,11 +53,12 @@
      aria-modal="true"
      aria-labelledby="spotlight-popup-heading"
      data-spotlight-slug="{{ $spotlight['slug'] }}"
-     class="fixed inset-0 z-60 hidden items-center justify-center p-2.5 sm:p-5 overflow-y-auto bg-slate-950/70 backdrop-blur-xs opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]">
+     class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-950/75 backdrop-blur-sm opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]">
 
-    {{-- Framed Outer Modal Window (Double-Bezel Architecture) --}}
+    {{-- Framed Outer Modal Window (Floating Notification Card Architecture) --}}
     <div id="spotlight-offer-dialog"
-         class="relative w-full max-w-[780px] my-auto rounded-2xl sm:rounded-[1.35rem] border p-2 sm:p-3.5 shadow-[0_32px_90px_-15px_rgba(2,6,23,0.82)] scale-95 translate-y-3 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] {{ $modalPalette['frame_bg'] }}">
+         style="max-width: 660px;"
+         class="relative w-full max-w-2xl mx-auto my-auto rounded-2xl sm:rounded-3xl border p-2.5 sm:p-3.5 shadow-[0_32px_90px_-15px_rgba(2,6,23,0.85)] scale-95 translate-y-3 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] {{ $modalPalette['frame_bg'] }}">
 
         {{-- Top Window Header Strip with Close (X) Button --}}
         <div class="flex items-center justify-between gap-3 px-2 sm:px-2.5 pb-2 sm:pb-2.5">

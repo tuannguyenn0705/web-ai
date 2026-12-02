@@ -16,7 +16,7 @@ class AiSpotlightsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Featured AI Platform Spotlights');
         $response->assertSee('AIApply');
-        $response->assertSee('ANARA');
+        $response->assertSee('Anara');
         $response->assertSee('Typeless');
         $response->assertSee('logo-aiapply.png');
         $response->assertSee('logo-anara.svg');
@@ -56,18 +56,26 @@ class AiSpotlightsTest extends TestCase
         $response = $this->get(route('spotlights.anara'));
 
         $response->assertStatus(200);
-        $response->assertSee('ANARA AI Review (2026)');
+        $response->assertSee('Anara Review (2026)');
         $response->assertSee('Visit Official Site');
-        $response->assertSee('Book Your Free Demo');
+        $response->assertSee('Try Anara Free Now');
         $response->assertSee('logo-anara.svg');
+        $response->assertSee('anara-preview.png');
         $response->assertSee('https://anara.com?via=aihub');
+        $response->assertSee('https://anara.com/pricing?via=aihub');
+        $response->assertSee('https://anara.com/benchmarks?via=aihub');
+        $response->assertSee('https://anara.com/download?via=aihub');
+        $response->assertDontSee('anara.ai');
+        $response->assertDontSee('Full Source Code & IP Ownership');
         $response->assertSee('id="spotlight-offer-modal"', false);
         $response->assertSee('popup-anara.jpg');
-        $response->assertSee('Claim Free Enterprise Demo');
-        $response->assertSee('Full Source Code & IP Ownership');
+        $response->assertSee('Start Free & Claim 20% Annual Off');
+        $response->assertSee('97% (#1)');
+        $response->assertSee('300M+');
+        $response->assertSee('Zotero');
         $response->assertSee('id="evaluation-scorecard"', false);
         $response->assertSee('id="faq-section"', false);
-        $response->assertSee('Do we truly keep 100% ownership of the generated code?');
+        $response->assertSee('What is Anara (anara.com), and how is it different from ChatGPT or NotebookLM?');
     }
 
     public function test_typeless_spotlight_page_renders_with_offers_logos_and_deep_links(): void
@@ -119,9 +127,10 @@ class AiSpotlightsTest extends TestCase
 
         $anaraResponse = $this->get('https://anarareview.aihubinsider.com/');
         $anaraResponse->assertStatus(200);
-        $anaraResponse->assertSee('ANARA AI Review (2026)');
+        $anaraResponse->assertSee('Anara Review (2026)');
         $anaraResponse->assertSee('anarareview.aihubinsider.com');
         $anaraResponse->assertSee('https://anara.com?via=aihub');
+        $anaraResponse->assertDontSee('anara.ai');
 
         $typelessResponse = $this->get('https://typelessreview.aihubinsider.com/');
         $typelessResponse->assertStatus(200);

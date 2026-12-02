@@ -10,7 +10,7 @@
                 Handpicked AI Platforms Worth Trying in 2026
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                In-depth editorial reviews, parameter scorecards, and verified partner offers across AI job search, enterprise software, and voice productivity.
+                In-depth editorial reviews, parameter scorecards, and verified partner offers across AI job search, scientific research, and voice productivity.
             </p>
         </div>
     </div>

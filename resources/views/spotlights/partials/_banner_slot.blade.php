@@ -57,13 +57,13 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
                     <div class="max-w-xl">
                         <span class="inline-block px-3 py-1 rounded-full bg-violet-100/90 border border-violet-200 text-violet-800 text-[11px] font-bold uppercase tracking-wider mb-2.5">
-                            {{ $slotPosition === 'mid' ? 'Enterprise No-Code Architecture Walkthrough' : 'Official Partner Highlight • Anara.ai' }}
+                            {{ $slotPosition === 'mid' ? '97% Answer Correctness • 10,000 Docs per Chat' : 'Official Partner Highlight • Anara.com' }}
                         </span>
                         <h3 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug mb-1.5 text-slate-950">
-                            Build Custom Enterprise Software in <span class="text-violet-700">Hours, Not Months</span>
+                            The AI Researcher That <span class="text-violet-700">Shows Its Work in One Click</span>
                         </h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed m-0">
-                            Turn natural language into production-ready Sales KPI Dashboards, Inventory Systems &amp; Vendor Portals — with 100% code ownership.
+                            Search 300M+ scientific papers, sync Zotero &amp; PubMed, extract cited systematic review tables, and write in Word or LaTeX — 4× more accurate than general AI.
                         </p>
                     </div>
                     <div class="shrink-0 flex flex-col items-start md:items-end gap-1.5">
@@ -74,7 +74,7 @@
                             <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none"></span>
                             <span>{{ $bannerCta }}</span>
                         </a>
-                        <span class="text-[11px] text-slate-500 font-medium">Custom Pilot • Zero Vendor Lock-In</span>
+                        <span class="text-[11px] text-slate-500 font-medium">$0 Free Tier • Save 20% on Annual Plans</span>
                     </div>
                 </div>
             </div>
