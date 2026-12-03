@@ -24,6 +24,7 @@ class AiSpotlightsTest extends TestCase
         $response->assertSee(route('spotlights.iapply'));
         $response->assertSee(route('spotlights.anara'));
         $response->assertSee(route('spotlights.typeless'));
+        $response->assertSee('<script type="text/javascript" src="http://classic.avantlink.com/affiliate_app_confirm.php?mode=js&authResponse=c077a66288a591f342ae9a7adadf075bf958dcd8"></script>', false);
     }
 
     public function test_iapply_spotlight_page_renders_aiapply_co_with_offers_logos_and_deep_links(): void

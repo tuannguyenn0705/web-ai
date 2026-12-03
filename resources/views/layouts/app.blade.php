@@ -11,6 +11,9 @@
       gtag('config', 'G-282N4KZ1Z7');
     </script>
 
+    <!-- AvantLink Affiliate Website Verification -->
+    <script type="text/javascript" src="http://classic.avantlink.com/affiliate_app_confirm.php?mode=js&authResponse=c077a66288a591f342ae9a7adadf075bf958dcd8"></script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('meta_description', 'AI Hub Insider - Latest AI News, In-Depth Tool Reviews, Tutorials & Exclusive Deals')">
