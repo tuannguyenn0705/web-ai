@@ -18,11 +18,13 @@ class ConfigureSpotlightSubdomains
         'aiapplyreview',
         'anarareview',
         'typelessreview',
+        'meshyreview',
         'iapplyreview',
         'aiapply',
         'iapply',
         'anara',
         'typeless',
+        'meshy',
     ];
 
     /**

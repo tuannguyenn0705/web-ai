@@ -78,6 +78,32 @@
                     </div>
                 </div>
             </div>
+        @elseif($spotlight['slug'] === 'meshy')
+            <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-lime-50/90 via-white to-green-50/90 p-6 sm:p-7 border border-lime-200/90 shadow-xs hover:shadow-md transition-all duration-300">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="max-w-xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-lime-100/90 border border-lime-200 text-lime-900 text-[11px] font-bold uppercase tracking-wider mb-2.5">
+                            {{ $slotPosition === 'mid' ? 'Meshy 7.5 + Desktop 3D Agent • Up to 50% Off' : 'Official Partner Highlight • Meshy.ai' }}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug mb-1.5 text-slate-950">
+                            Create Game-Ready &amp; 3D-Printable Models in Minutes With <span class="text-lime-700">Meshy 7.5</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed m-0">
+                            Generate 8K PBR textures, auto-rigged characters, Blender/Unity assets &amp; multi-part 3D prints — start free with 100 monthly credits or claim up to 50% off &amp; 70% student pricing.
+                        </p>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-start md:items-end gap-1.5">
+                        <a href="{{ $bannerUrl }}"
+                           target="_blank"
+                           rel="noopener noreferrer sponsored nofollow"
+                           class="relative overflow-hidden group inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 !text-white font-extrabold text-sm shadow-[0_8px_20px_-4px_rgba(101,163,13,0.45)] hover:shadow-[0_12px_25px_-4px_rgba(101,163,13,0.6)] hover:-translate-y-0.5 transition-all duration-300 no-underline whitespace-nowrap">
+                            <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none"></span>
+                            <span>{{ $bannerCta }}</span>
+                        </a>
+                        <span class="text-[11px] text-slate-500 font-medium">100 Free Monthly Credits • Full Commercial Rights on Pro</span>
+                    </div>
+                </div>
+            </div>
         @else
             <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/90 p-6 sm:p-7 border border-teal-200/90 shadow-xs hover:shadow-md transition-all duration-300">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">

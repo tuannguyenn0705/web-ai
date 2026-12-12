@@ -23,6 +23,17 @@
             'quick_badge' => 'bg-violet-100 text-violet-800',
             'link_text' => 'text-violet-600 hover:text-violet-800',
         ],
+        'lime' => [
+            'primary_btn' => 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 text-white shadow-[0_8px_20px_-4px_rgba(101,163,13,0.45)] hover:shadow-[0_12px_26px_-4px_rgba(101,163,13,0.6)]',
+            'outline_btn' => 'bg-white text-lime-800 border-2 border-lime-600/80 hover:bg-lime-50 hover:border-lime-700',
+            'star' => 'text-lime-600',
+            'tag_primary' => 'bg-lime-50/90 text-lime-800 border-lime-200 hover:bg-lime-100/80',
+            'tab_active' => 'border-lime-600 text-lime-800 font-bold',
+            'tab_hover' => 'hover:text-lime-700',
+            'quick_card_hover' => 'hover:border-lime-500 hover:shadow-[0_10px_25px_-5px_rgba(101,163,13,0.14)]',
+            'quick_badge' => 'bg-lime-100 text-lime-900',
+            'link_text' => 'text-lime-700 hover:text-lime-900',
+        ],
         default => [
             'primary_btn' => 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white shadow-[0_8px_20px_-4px_rgba(13,148,136,0.45)] hover:shadow-[0_12px_26px_-4px_rgba(13,148,136,0.6)]',
             'outline_btn' => 'bg-white text-teal-700 border-2 border-teal-600/80 hover:bg-teal-50 hover:border-teal-700',

@@ -9,7 +9,7 @@ class AiSpotlightsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_homepage_displays_all_three_ai_spotlights_in_dedicated_row(): void
+    public function test_homepage_displays_all_four_ai_spotlights_in_dedicated_row(): void
     {
         $response = $this->get('/');
 
@@ -18,12 +18,15 @@ class AiSpotlightsTest extends TestCase
         $response->assertSee('AIApply');
         $response->assertSee('Anara');
         $response->assertSee('Typeless');
+        $response->assertSee('Meshy AI');
         $response->assertSee('logo-aiapply.png');
         $response->assertSee('logo-anara.svg');
         $response->assertSee('logo-typeless.png');
+        $response->assertSee('logo-meshy.png');
         $response->assertSee(route('spotlights.iapply'));
         $response->assertSee(route('spotlights.anara'));
         $response->assertSee(route('spotlights.typeless'));
+        $response->assertSee(route('spotlights.meshy'));
         $response->assertSee('<script type="text/javascript" src="http://classic.avantlink.com/affiliate_app_confirm.php?mode=js&authResponse=c077a66288a591f342ae9a7adadf075bf958dcd8"></script>', false);
     }
 
@@ -105,7 +108,31 @@ class AiSpotlightsTest extends TestCase
         $response->assertSee('How is Typeless different from built-in Apple or Windows voice dictation?');
     }
 
-    public function test_sitemap_includes_all_three_spotlight_urls(): void
+    public function test_meshy_spotlight_page_renders_with_offers_logos_and_terms(): void
+    {
+        $response = $this->get(route('spotlights.meshy'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Meshy AI Review (2026)');
+        $response->assertSee('Visit Official Site');
+        $response->assertSee('Try Meshy 7.5 Free Now');
+        $response->assertSee('logo-meshy.png');
+        $response->assertSee('meshy-preview.jpg');
+        $response->assertSee('https://www.meshy.ai/');
+        $response->assertSee('https://www.meshy.ai/pricing');
+        $response->assertSee('https://www.meshy.ai/education');
+        $response->assertSee('id="spotlight-offer-modal"', false);
+        $response->assertSee('popup-meshy.jpg');
+        $response->assertSee('Claim Meshy 7.5 Offer Now');
+        $response->assertSee('Student Beans');
+        $response->assertSee('CC BY 4.0');
+        $response->assertSee('id="meshy-terms"', false);
+        $response->assertSee('id="evaluation-scorecard"', false);
+        $response->assertSee('id="faq-section"', false);
+        $response->assertSee('What is Meshy AI (meshy.ai), and what is new in Meshy 7.5 and the Desktop 3D Agent?');
+    }
+
+    public function test_sitemap_includes_all_four_spotlight_urls(): void
     {
         $response = $this->get(route('sitemap'));
 
@@ -113,6 +140,7 @@ class AiSpotlightsTest extends TestCase
         $response->assertSee(route('spotlights.iapply'));
         $response->assertSee(route('spotlights.anara'));
         $response->assertSee(route('spotlights.typeless'));
+        $response->assertSee(route('spotlights.meshy'));
     }
 
     public function test_dedicated_review_subdomains_render_each_spotlight_at_root_path(): void
@@ -125,6 +153,7 @@ class AiSpotlightsTest extends TestCase
         $aiapplyResponse->assertSee('href="https://aihubinsider.com"', false);
         $aiapplyResponse->assertSee('href="https://anarareview.aihubinsider.com"', false);
         $aiapplyResponse->assertSee('href="https://typelessreview.aihubinsider.com"', false);
+        $aiapplyResponse->assertSee('href="https://meshyreview.aihubinsider.com"', false);
 
         $anaraResponse = $this->get('https://anarareview.aihubinsider.com/');
         $anaraResponse->assertStatus(200);
@@ -140,10 +169,18 @@ class AiSpotlightsTest extends TestCase
         $typelessResponse->assertSee('https://www.typeless.com/?via=aihubinsider');
         $typelessResponse->assertDontSee('via=aihubb');
 
+        $meshyResponse = $this->get('https://meshyreview.aihubinsider.com/');
+        $meshyResponse->assertStatus(200);
+        $meshyResponse->assertSee('Meshy AI Review (2026)');
+        $meshyResponse->assertSee('meshyreview.aihubinsider.com');
+        $meshyResponse->assertSee('https://www.meshy.ai/');
+        $meshyResponse->assertSee('meshy-preview.jpg');
+
         // Fallback /ai/* paths continue to work as well
         $this->get('/ai/iapply')->assertStatus(200);
         $this->get('/ai/aiapply')->assertStatus(200);
         $this->get('/ai/anara')->assertStatus(200);
         $this->get('/ai/typeless')->assertStatus(200);
+        $this->get('/ai/meshy')->assertStatus(200);
     }
 }

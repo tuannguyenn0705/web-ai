@@ -19,6 +19,15 @@
             'bullet' => 'bg-violet-600',
             'star' => 'text-violet-600',
         ],
+        'lime' => [
+            'card_bg' => 'bg-gradient-to-b from-lime-50/80 via-white to-white border-lime-200/90',
+            'badge' => 'bg-lime-100 text-lime-900 border-lime-200',
+            'cta' => 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 text-white shadow-[0_8px_20px_-4px_rgba(101,163,13,0.45)] hover:shadow-[0_12px_25px_-4px_rgba(101,163,13,0.6)]',
+            'sub_cta' => 'bg-white border-lime-200 text-lime-800 hover:bg-lime-50 hover:border-lime-300',
+            'tag' => 'text-lime-700',
+            'bullet' => 'bg-lime-600',
+            'star' => 'text-lime-600',
+        ],
         default => [
             'card_bg' => 'bg-gradient-to-b from-teal-50/80 via-white to-white border-teal-200/90',
             'badge' => 'bg-teal-100 text-teal-800 border-teal-200',

@@ -15,6 +15,13 @@
             'star' => 'text-violet-600',
             'btn' => 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-[0_8px_18px_-4px_rgba(124,58,237,0.4)]',
         ],
+        'lime' => [
+            'surface' => 'bg-gradient-to-br from-lime-50/70 via-white to-green-50/50 border-lime-200/80',
+            'score_box' => 'bg-white border-lime-200/80 text-lime-800',
+            'bar' => 'bg-gradient-to-r from-lime-600 to-green-600',
+            'star' => 'text-lime-600',
+            'btn' => 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 text-white shadow-[0_8px_18px_-4px_rgba(101,163,13,0.4)]',
+        ],
         default => [
             'surface' => 'bg-gradient-to-br from-teal-50/70 via-white to-emerald-50/50 border-teal-200/80',
             'score_box' => 'bg-white border-teal-200/80 text-teal-700',

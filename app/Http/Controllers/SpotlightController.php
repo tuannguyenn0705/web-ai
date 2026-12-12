@@ -33,6 +33,14 @@ class SpotlightController extends Controller
     }
 
     /**
+     * Display the dedicated Meshy AI review & ads landing page.
+     */
+    public function meshy(): View
+    {
+        return $this->renderSpotlight('meshy');
+    }
+
+    /**
      * Render a hardcoded AI spotlight review page with its bespoke theme and shared sidebar context.
      */
     protected function renderSpotlight(string $key): View

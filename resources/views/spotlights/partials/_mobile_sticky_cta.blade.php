@@ -3,6 +3,7 @@
     $btnTheme = match($spotlight['accent'] ?? 'blue') {
         'blue' => 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-[0_6px_16px_-3px_rgba(37,99,235,0.45)]',
         'violet' => 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-[0_6px_16px_-3px_rgba(124,58,237,0.45)]',
+        'lime' => 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 text-white shadow-[0_6px_16px_-3px_rgba(101,163,13,0.45)]',
         default => 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white shadow-[0_6px_16px_-3px_rgba(13,148,136,0.45)]',
     };
 @endphp

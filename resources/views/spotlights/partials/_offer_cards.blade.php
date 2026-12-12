@@ -13,6 +13,12 @@
             'btn' => 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 !text-white shadow-[0_6px_16px_-3px_rgba(124,58,237,0.4)]',
             'dot' => 'bg-violet-600',
         ],
+        'lime' => [
+            'badge' => 'bg-lime-100 text-lime-900 border border-lime-200',
+            'border_hover' => 'hover:border-lime-500 hover:shadow-[0_12px_28px_-6px_rgba(101,163,13,0.16)]',
+            'btn' => 'bg-gradient-to-r from-lime-600 to-green-600 hover:from-lime-500 hover:to-green-500 !text-white shadow-[0_6px_16px_-3px_rgba(101,163,13,0.4)]',
+            'dot' => 'bg-lime-600',
+        ],
         default => [
             'badge' => 'bg-teal-100 text-teal-800 border border-teal-200',
             'border_hover' => 'hover:border-teal-400 hover:shadow-[0_12px_28px_-6px_rgba(13,148,136,0.16)]',

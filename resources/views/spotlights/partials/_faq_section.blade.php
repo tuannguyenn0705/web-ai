@@ -12,6 +12,11 @@
             'glow' => 'bg-violet-100/50',
             'active_bg' => 'from-violet-50/90 via-violet-50/50 to-white',
         ],
+        'lime' => [
+            'border' => 'border-lime-600',
+            'glow' => 'bg-lime-100/50',
+            'active_bg' => 'from-lime-50/90 via-lime-50/50 to-white',
+        ],
         default => [
             'border' => 'border-teal-600',
             'glow' => 'bg-teal-100/50',
