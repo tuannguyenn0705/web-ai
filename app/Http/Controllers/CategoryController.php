@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -18,7 +17,7 @@ class CategoryController extends Controller
 
         $posts = $category->posts()
             ->published()
-            ->with(['author', 'tags'])
+            ->with(['category', 'author', 'tags'])
             ->latest('published_at')
             ->paginate(15);
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
@@ -61,7 +62,7 @@ class Post extends Model
     public function scopePublished($query)
     {
         return $query->where('status', 'published')
-                     ->where('published_at', '<=', now());
+            ->where('published_at', '<=', now());
     }
 
     // Scope: bài nổi bật
@@ -80,5 +81,48 @@ class Post extends Model
     public function incrementViews(): void
     {
         $this->increment('views_count');
+    }
+
+    /**
+     * Number of words in the rendered article body.
+     */
+    public function wordCount(): int
+    {
+        return str_word_count(strip_tags((string) $this->content));
+    }
+
+    /**
+     * Estimated reading time in minutes (≈220 words per minute).
+     */
+    public function readingMinutes(): int
+    {
+        return max(1, (int) ceil($this->wordCount() / 220));
+    }
+
+    /**
+     * Human-readable label for the post type.
+     */
+    public function typeLabel(): string
+    {
+        return match ($this->type) {
+            'news' => 'News',
+            'review' => 'Review',
+            'tutorial' => 'Tutorial',
+            default => 'Article',
+        };
+    }
+
+    /**
+     * Public URL of the featured image, if any.
+     */
+    public function featuredImageUrl(): ?string
+    {
+        if (! $this->featured_image) {
+            return null;
+        }
+
+        return str_starts_with($this->featured_image, 'http') || str_starts_with($this->featured_image, '/')
+            ? $this->featured_image
+            : Storage::url($this->featured_image);
     }
 }

@@ -2,6 +2,48 @@
 @if(!empty($isSubdomainRequest))
     @section('meta_robots', 'noindex, follow')
 @endif
+@push('structured_data')
+@php
+    $reviewSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Review',
+        'name' => $spotlight['name'].' Review',
+        'url' => route($spotlight['route']),
+        'inLanguage' => 'en',
+        'reviewBody' => $spotlight['summary'] ?? $spotlight['tagline'],
+        'author' => [
+            '@type' => 'Person',
+            'name' => 'Daniel Carter',
+            'url' => route('pages.show', 'about-us'),
+        ],
+        'publisher' => ['@id' => route('home').'#organization'],
+        'reviewRating' => [
+            '@type' => 'Rating',
+            'ratingValue' => (string) ($spotlight['rating_num'] ?? ''),
+            'bestRating' => '5',
+            'worstRating' => '1',
+        ],
+        'itemReviewed' => [
+            '@type' => 'SoftwareApplication',
+            'name' => $spotlight['name'],
+            'url' => 'https://'.$spotlight['domain'],
+            'applicationCategory' => 'BusinessApplication',
+            'operatingSystem' => 'Web',
+        ],
+    ];
+    $spotlightBreadcrumbs = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'AI Hub Insider', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Reviews', 'item' => route('posts.index', ['type' => 'review'])],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $spotlight['name'].' Review', 'item' => route($spotlight['route'])],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($reviewSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($spotlightBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 @php
     $palette = match($spotlight['accent'] ?? 'blue') {
         'blue' => [

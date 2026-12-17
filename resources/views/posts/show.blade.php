@@ -1,68 +1,90 @@
 @extends('layouts.app')
 
+@php
+    $postUrl = route('posts.show', $post->slug);
+    $postImage = $post->featuredImageUrl();
+    $postImageAbsolute = $postImage ? url($postImage) : null;
+    $postDescription = $post->excerpt ?: Str::limit(strip_tags($post->content), 160);
+    $publishedAt = $post->published_at ?? $post->created_at;
+    $modifiedAt = $post->updated_at ?? $publishedAt;
+    $wasUpdated = $modifiedAt && $publishedAt && $modifiedAt->greaterThan($publishedAt->copy()->addDay());
+    $authorName = $post->author->name ?? 'Daniel Carter';
+    $authorUrl = route('pages.show', 'about-us');
+@endphp
+
 @section('title', $post->title)
-@section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
-@section('canonical', route('posts.show', $post->slug))
+@section('meta_description', $postDescription)
+@section('canonical', $postUrl)
 @section('og_type', 'article')
-@if($post->featured_image)
-    @section('og_image', url(Storage::url($post->featured_image)))
+@if($postImageAbsolute)
+    @section('og_image', $postImageAbsolute)
+@endif
+
+@push('meta')
+    <meta property="article:published_time" content="{{ $publishedAt?->toAtomString() }}">
+    <meta property="article:modified_time" content="{{ $modifiedAt?->toAtomString() }}">
+    <meta property="article:author" content="{{ $authorName }}">
+    @if($post->category)
+        <meta property="article:section" content="{{ $post->category->name }}">
+    @endif
+    @foreach($post->tags as $metaTag)
+        <meta property="article:tag" content="{{ $metaTag->name }}">
+    @endforeach
+@endpush
+
+@if($postImage)
+    @push('preload')
+        <link rel="preload" as="image" href="{{ $postImage }}" fetchpriority="high">
+    @endpush
 @endif
 
 @push('structured_data')
 @php
-    $articleSchema = [
+    $articleSchema = array_filter([
         '@context' => 'https://schema.org',
         '@type' => $post->type === 'news' ? 'NewsArticle' : 'Article',
+        '@id' => $postUrl . '#article',
         'mainEntityOfPage' => [
             '@type' => 'WebPage',
-            '@id' => route('posts.show', $post->slug),
+            '@id' => $postUrl,
         ],
-        'headline' => $post->title,
-        'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
-        'datePublished' => ($post->published_at ?? $post->created_at)?->toAtomString(),
-        'dateModified' => ($post->updated_at ?? $post->published_at ?? $post->created_at)?->toAtomString(),
+        'headline' => Str::limit($post->title, 110, ''),
+        'description' => $postDescription,
+        'image' => $postImageAbsolute ? [$postImageAbsolute] : null,
+        'datePublished' => $publishedAt?->toAtomString(),
+        'dateModified' => $modifiedAt?->toAtomString(),
         'author' => [
             '@type' => 'Person',
-            'name' => $post->author->name ?? 'AI Hub Editorial Team',
+            'name' => $authorName,
+            'url' => $authorUrl,
+            'jobTitle' => 'Editor',
+            'worksFor' => ['@id' => route('home') . '#organization'],
         ],
         'publisher' => [
             '@type' => 'Organization',
+            '@id' => route('home') . '#organization',
             'name' => 'AI Hub Insider',
             'logo' => [
                 '@type' => 'ImageObject',
-                'url' => asset('favicon.png?v=2'),
+                'url' => asset('favicon.png?v=3'),
             ],
         ],
-    ];
-
-    if ($post->featured_image) {
-        $articleSchema['image'] = [url(Storage::url($post->featured_image))];
-    }
+        'articleSection' => $post->category?->name,
+        'keywords' => $post->tags->pluck('name')->implode(', ') ?: null,
+        'wordCount' => $post->wordCount(),
+        'inLanguage' => 'en',
+        'isAccessibleForFree' => true,
+    ]);
 
     $breadcrumbItems = [
-        [
-            '@type' => 'ListItem',
-            'position' => 1,
-            'name' => 'AI Hub Insider',
-            'item' => route('home'),
-        ],
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'AI Hub Insider', 'item' => route('home')],
     ];
 
     if ($post->category) {
-        $breadcrumbItems[] = [
-            '@type' => 'ListItem',
-            'position' => 2,
-            'name' => $post->category->name,
-            'item' => route('categories.show', $post->category->slug),
-        ];
+        $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $post->category->name, 'item' => route('categories.show', $post->category->slug)];
     }
 
-    $breadcrumbItems[] = [
-        '@type' => 'ListItem',
-        'position' => count($breadcrumbItems) + 1,
-        'name' => $post->title,
-        'item' => route('posts.show', $post->slug),
-    ];
+    $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => count($breadcrumbItems) + 1, 'name' => $post->title, 'item' => $postUrl];
 
     $breadcrumbSchema = [
         '@context' => 'https://schema.org',
@@ -75,366 +97,259 @@
 @endpush
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    
-    {{-- ======================================================== --}}
-    {{-- BLOCK 1: BREADCRUMB & ARTICLE HEADER                     --}}
-    {{-- ======================================================== --}}
-    <header class="mb-8 sm:mb-10 max-w-4xl">
-        {{-- Breadcrumb navigation --}}
-        <nav class="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500 mb-5">
-            <a href="{{ route('home') }}" class="hover:text-gray-900 transition">Home</a>
-            <span class="text-gray-300">/</span>
-            @if($post->category)
-                <a href="{{ route('categories.show', $post->category->slug) }}" class="hover:text-gray-900 transition">
-                    {{ $post->category->name }}
-                </a>
-                <span class="text-gray-300">/</span>
-            @endif
-            <span class="text-gray-900 font-medium truncate max-w-xs sm:max-w-md">{{ $post->title }}</span>
-        </nav>
+<div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 
-        {{-- Category & Post Type Badges --}}
-        <div class="flex flex-wrap items-center gap-2.5 mb-4">
-            @if($post->category)
-                <a href="{{ route('categories.show', $post->category->slug) }}"
-                   class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200/70 hover:bg-orange-100 transition">
-                    {{ $post->category->name }}
-                </a>
-            @endif
+{{-- ============================================================ --}}
+{{-- ARTICLE HEADER                                                --}}
+{{-- ============================================================ --}}
+<header class="relative isolate overflow-hidden">
+    <div class="grid-lines pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-48 left-1/2 -z-10 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-signal/10 blur-[120px]" aria-hidden="true"></div>
 
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">
-                @switch($post->type)
-                    @case('news') News @break
-                    @case('review') Review @break
-                    @case('tutorial') Tutorial @break
-                    @default Article
-                @endswitch
-            </span>
+    <div class="shell pb-10 pt-8 sm:pt-12">
+        <div class="mx-auto max-w-4xl">
+            <nav aria-label="Breadcrumb" data-reveal>
+                <ol class="flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8b93a7]">
+                    <li><a href="{{ route('home') }}" class="transition hover:text-signal">Home</a></li>
+                    @if($post->category)
+                        <li aria-hidden="true">/</li>
+                        <li><a href="{{ route('categories.show', $post->category->slug) }}" class="transition hover:text-signal">{{ $post->category->name }}</a></li>
+                    @endif
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page" class="text-ink">{{ $post->typeLabel() }}</li>
+                </ol>
+            </nav>
 
-            @php
-                $wordCount = str_word_count(strip_tags($post->content));
-                $readingMinutes = max(1, (int) ceil($wordCount / 200));
-            @endphp
-            <span class="text-xs text-gray-400 font-medium">
-                {{ $readingMinutes }} min read
-            </span>
-        </div>
-
-        {{-- H1 Article Title --}}
-        <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-gray-950 tracking-tight leading-[1.18] font-sans mb-5">
-            {{ $post->title }}
-        </h1>
-
-        {{-- Excerpt / Lead Summary --}}
-        @if($post->excerpt)
-            <div class="text-base sm:text-lg text-gray-600 font-normal leading-relaxed mb-6">
-                {{ $post->excerpt }}
-            </div>
-        @endif
-
-        {{-- Author, Published Date, Views --}}
-        <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-500 pt-4 border-t border-gray-200/80">
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-bold uppercase">
-                    {{ substr($post->author->name ?? 'A', 0, 1) }}
-                </div>
-                <span class="font-medium text-gray-800">{{ $post->author->name ?? 'Editorial Team' }}</span>
-            </div>
-            <span class="text-gray-300">•</span>
-            <span>Published: {{ $post->published_at?->format('M d, Y') ?? $post->created_at->format('M d, Y') }}</span>
-            <span class="text-gray-300">•</span>
-            <span>{{ number_format($post->views_count) }} views</span>
-        </div>
-    </header>
-
-    {{-- ======================================================== --}}
-    {{-- BLOCK 2: 2-COLUMN EDITORIAL LAYOUT (CONTENT + SIDEBAR)   --}}
-    {{-- ======================================================== --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-16">
-        
-        {{-- LEFT COLUMN (8 COLS): ARTICLE CONTENT --}}
-        <div class="lg:col-span-8 min-w-0">
-            {{-- Featured Image --}}
-            @if($post->featured_image)
-                <div class="mb-8 rounded-2xl overflow-hidden border border-gray-200/90 shadow-xs bg-gray-100">
-                    <img src="{{ Storage::url($post->featured_image) }}" 
-                         alt="{{ $post->title }}"
-                         class="w-full max-h-[480px] aspect-[16/9] object-cover">
-                </div>
-            @endif
-
-            {{-- FTC Affiliate Disclosure Notice --}}
-            <div class="bg-white border border-gray-200/80 rounded-xl px-4 py-3 text-xs text-gray-500 mb-8 leading-relaxed">
-                <strong class="text-gray-700 font-semibold">Transparency Disclosure:</strong>
-                We independently test and review AI software. Some links on this page may be partner or affiliate links, meaning we may earn a commission at no extra cost to you. Read our full
-                <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-gray-800 underline hover:text-orange-600 font-medium">Affiliate Disclosure</a>.
-            </div>
-
-            {{-- Auto-Generated Table of Contents (Populated via JS if article has >= 2 headings) --}}
-            <div id="article-toc-box" class="bg-white border border-gray-200/90 rounded-2xl p-5 sm:p-6 mb-8 shadow-2xs hidden">
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gray-900">Table of Contents</span>
-                    <span class="text-[11px] text-gray-400">Quick Jump</span>
-                </div>
-                <ol id="article-toc-list" class="space-y-2 text-sm text-gray-600"></ol>
-            </div>
-
-            {{-- Article Body Content --}}
-            <article class="bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-10 shadow-2xs mb-8">
-                <div id="article-prose-body" class="prose prose-lg max-w-none text-gray-800 leading-relaxed font-sans prose-headings:font-bold prose-headings:text-gray-950 prose-headings:tracking-tight prose-headings:scroll-mt-28 prose-a:text-orange-600 prose-a:font-medium hover:prose-a:text-orange-700 prose-img:rounded-2xl prose-img:shadow-xs prose-img:border prose-img:border-gray-200/90 prose-img:my-8 prose-blockquote:border-l-4 prose-blockquote:border-orange-500 prose-blockquote:bg-orange-50/50 prose-blockquote:rounded-r-2xl prose-blockquote:py-3 prose-blockquote:px-6 prose-blockquote:italic">
-                    {!! $post->content !!}
-                </div>
-
-                {{-- Article Tags --}}
-                @if($post->tags->count() > 0)
-                    <div class="flex flex-wrap items-center gap-2 pt-8 mt-8 border-t border-gray-100">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 mr-2">Related Topics:</span>
-                        @foreach($post->tags as $tag)
-                            <a href="{{ route('tags.show', $tag->slug) }}"
-                               rel="nofollow"
-                               class="px-3 py-1 bg-gray-100 hover:bg-orange-50 hover:text-orange-700 text-gray-700 rounded-full text-xs font-medium transition border border-gray-200/80">
-                                #{{ $tag->name }}
-                            </a>
-                        @endforeach
-                    </div>
+            <div class="mt-8 flex flex-wrap items-center gap-2" data-reveal>
+                @if($post->category)
+                    <a href="{{ route('categories.show', $post->category->slug) }}" class="chip chip-signal">{{ $post->category->name }}</a>
                 @endif
+                <span class="chip">{{ $post->typeLabel() }}</span>
+                <span class="chip font-mono text-[11px]">{{ $post->readingMinutes() }} min read</span>
+            </div>
+
+            <h1 data-split class="mt-5 text-[clamp(2rem,1.35rem+2.9vw,3.55rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">{{ $post->title }}</h1>
+
+            @if($post->excerpt)
+                <p class="mt-6 text-lg leading-relaxed text-[#3b4252] sm:text-xl" data-reveal style="--reveal-delay: 300ms">{{ $post->excerpt }}</p>
+            @endif
+
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-6" data-reveal style="--reveal-delay: 380ms">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-signal to-cyan-signal font-display text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,91,247,0.9)]" aria-hidden="true">
+                        {{ Str::of($authorName)->explode(' ')->map(fn ($part) => Str::substr($part, 0, 1))->take(2)->implode('') }}
+                    </span>
+                    <div class="text-sm">
+                        <a href="{{ $authorUrl }}" rel="author" class="font-medium text-ink hover:text-signal">{{ $authorName }}</a>
+                        <p class="font-mono text-[11px] text-[#8b93a7]">
+                            <time datetime="{{ $publishedAt?->toAtomString() }}">{{ $publishedAt?->format('M j, Y') }}</time>
+                            @if($wasUpdated)
+                                · Updated <time datetime="{{ $modifiedAt->toAtomString() }}">{{ $modifiedAt->format('M j, Y') }}</time>
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <span class="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8b93a7]">Share</span>
+                    <a href="https://x.com/intent/post?url={{ urlencode($postUrl) }}&text={{ urlencode($post->title) }}" target="_blank" rel="noopener noreferrer nofollow" class="grid size-9 place-items-center rounded-full border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-[#c7cbff] hover:text-signal" aria-label="Share on X">
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7l-5.5-7.2L4.5 22H1.4l8.1-9.3L1 2h7.2l5 6.6L18.9 2Zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20Z"/></svg>
+                    </a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($postUrl) }}" target="_blank" rel="noopener noreferrer nofollow" class="grid size-9 place-items-center rounded-full border border-line bg-white text-ink transition hover:-translate-y-0.5 hover:border-[#c7cbff] hover:text-signal" aria-label="Share on LinkedIn">
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.95c0-1.18-.02-2.7-1.65-2.7-1.65 0-1.9 1.29-1.9 2.62V21h-4V9.75Z"/></svg>
+                    </a>
+                    <button type="button" data-copy="{{ $postUrl }}" data-copied-text="Copied" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-[#c7cbff] hover:text-signal [&.is-copied]:border-emerald-300 [&.is-copied]:text-emerald-700">
+                        <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>
+                        <span data-copy-label>Copy link</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+@if($postImage)
+    <figure class="shell" data-reveal>
+        <div class="card-media mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] border border-line shadow-[0_40px_80px_-50px_rgba(7,10,18,0.55)]">
+            <img src="{{ $postImage }}" alt="{{ $post->title }}" width="1600" height="900" fetchpriority="high" decoding="async" class="aspect-[16/9] w-full object-cover">
+        </div>
+    </figure>
+@endif
+
+{{-- ============================================================ --}}
+{{-- BODY: TOC · ARTICLE · SIDEBAR                                 --}}
+{{-- ============================================================ --}}
+<div class="shell mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[200px_minmax(0,1fr)_300px]">
+
+    {{-- Desktop table of contents --}}
+    <aside class="hidden xl:block" aria-label="Table of contents">
+        <div data-toc class="sticky top-28 hidden">
+            <p class="eyebrow mb-4">On this page</p>
+            <ol data-toc-list class="grid"></ol>
+        </div>
+    </aside>
+
+    {{-- Article --}}
+    <div class="min-w-0">
+        <div class="mx-auto max-w-[44rem]">
+            {{-- Mobile / tablet table of contents --}}
+            <div class="xl:hidden">
+            <details data-toc class="group/toc mb-8 hidden rounded-2xl border border-line bg-white">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-medium text-ink">
+                    <span class="eyebrow">On this page</span>
+                    <span class="font-mono text-xs text-[#8b93a7] transition group-open/toc:rotate-45">+</span>
+                </summary>
+                <ol data-toc-list class="grid px-5 pb-5"></ol>
+            </details>
+            </div>
+
+            <p class="mb-10 rounded-2xl border border-line bg-white px-4 py-3 text-xs leading-relaxed text-[#6b7385]">
+                <strong class="font-medium text-ink">Transparency:</strong>
+                We test and review AI software independently. Some links may be partner links that earn us a commission at no extra cost to you.
+                <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-signal underline underline-offset-2">Affiliate Disclosure</a>.
+            </p>
+
+            <article data-article-body class="article-prose prose prose-lg max-w-none prose-headings:font-semibold prose-h2:mt-14 prose-h2:text-[1.65rem] prose-h3:text-xl prose-p:leading-[1.8] prose-img:my-10 prose-li:my-1.5">
+                {!! $post->content !!}
             </article>
 
-            {{-- In-Article Featured Partner Deal Callout --}}
+            @if($post->tags->count() > 0)
+                <div class="mt-12 flex flex-wrap items-center gap-2 border-t border-line pt-8">
+                    <span class="eyebrow mr-2">Related topics</span>
+                    @foreach($post->tags as $tag)
+                        <a href="{{ route('tags.show', $tag->slug) }}" rel="nofollow" class="chip">#{{ $tag->name }}</a>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- Author box (E-E-A-T) --}}
+            <section class="card mt-10 flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:p-7" aria-label="About the author">
+                <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink font-display text-lg font-semibold text-white" aria-hidden="true">
+                    {{ Str::of($authorName)->explode(' ')->map(fn ($part) => Str::substr($part, 0, 1))->take(2)->implode('') }}
+                </span>
+                <div>
+                    <p class="eyebrow">Written by</p>
+                    <p class="mt-1.5 font-display text-lg font-semibold text-ink">
+                        <a href="{{ $authorUrl }}" rel="author" class="hover:text-signal">{{ $authorName }}</a>
+                    </p>
+                    <p class="mt-2 text-sm leading-relaxed text-[#5a6275]">
+                        Editor at AI Hub Insider, covering AI models, developer tools and the companies behind them. Stories are checked against primary sources; spotted an error? Email
+                        <a href="mailto:aihubinsider@gmail.com" class="text-signal underline underline-offset-2">aihubinsider@gmail.com</a>.
+                    </p>
+                    <a href="{{ route('pages.show', 'about-us') }}" class="mt-3 inline-flex text-xs font-medium text-ink hover:text-signal">Our editorial standards →</a>
+                </div>
+            </section>
+
+            {{-- In-article partner callout --}}
             @if(isset($sidebarDeals) && $sidebarDeals->count() > 0)
                 @php $calloutDeal = $sidebarDeals->first(); @endphp
-                <div class="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs hover:shadow-lg hover:border-gray-300 hover:scale-[1.03] transition-all duration-300 ease-out flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                    <div class="flex items-start sm:items-center gap-4">
-                        <a href="{{ route('deals.go', $calloutDeal) }}" target="_blank" rel="noopener noreferrer nofollow"
-                           class="w-16 h-16 rounded-lg overflow-hidden bg-stone-100 border border-gray-100 shrink-0 flex items-center justify-center">
+                <aside data-glow class="card card-lift mt-6 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-label="Partner offer">
+                    <div class="flex items-center gap-4">
+                        <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-paper">
                             @if($calloutDeal->image_url)
-                                <img src="{{ $calloutDeal->image_url }}" alt="{{ $calloutDeal->title }}" class="w-full h-full object-cover">
+                                <img src="{{ $calloutDeal->image_url }}" alt="" width="56" height="56" loading="lazy" class="size-full object-cover">
                             @else
-                                <span class="text-xs font-bold text-gray-700">DEAL</span>
+                                <span class="font-mono text-[10px] uppercase text-[#6b7385]">Deal</span>
                             @endif
-                        </a>
+                        </span>
                         <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="bg-[#E11D48] text-white text-[11px] font-bold px-2.5 py-0.5 rounded">
-                                    {{ $calloutDeal->badge_text ?: 'Deal' }}
-                                </span>
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                                    {{ $calloutDeal->sub_badge_text ?: 'DISCOUNT DEAL' }}
-                                </span>
-                            </div>
-                            <h3 class="text-base font-bold text-gray-900">
-                                <a href="{{ route('deals.go', $calloutDeal) }}" target="_blank" rel="noopener noreferrer nofollow" class="hover:text-[#E11D48] transition">
-                                    {{ $calloutDeal->title }}
-                                </a>
-                            </h3>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-signal">{{ $calloutDeal->badge_text ?: 'Partner offer' }}</span>
+                            <p class="mt-1 text-base font-semibold text-ink">{{ $calloutDeal->title }}</p>
                             @if($calloutDeal->description)
-                                <p class="text-xs text-gray-500 mt-0.5 line-clamp-1">{{ $calloutDeal->description }}</p>
+                                <p class="mt-0.5 line-clamp-1 text-xs text-[#6b7385]">{{ $calloutDeal->description }}</p>
                             @endif
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if($calloutDeal->coupon_code)
-                            <span class="px-2.5 py-1.5 bg-gray-50 border border-dashed border-gray-300 rounded-md text-xs font-mono font-bold text-gray-700">
-                                {{ $calloutDeal->coupon_code }}
-                            </span>
-                        @endif
-                        <a href="{{ route('deals.go', $calloutDeal) }}" target="_blank" rel="noopener noreferrer nofollow"
-                           class="px-4 py-2 bg-gray-950 hover:bg-gray-800 text-white rounded-lg text-xs font-bold transition whitespace-nowrap">
-                            {{ $calloutDeal->button_text ?: 'Shop Now' }} →
-                        </a>
-                    </div>
-                </div>
+                    <a href="{{ route('deals.go', $calloutDeal) }}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn-primary shrink-0 px-5 py-3 text-xs">
+                        {{ $calloutDeal->button_text ?: 'Get deal' }}
+                        <svg class="btn-arrow size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg>
+                    </a>
+                </aside>
             @endif
         </div>
-
-        {{-- RIGHT COLUMN (4 COLS): STICKY SIDEBAR --}}
-        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
-            
-            {{-- WIDGET 1: EXCLUSIVE AI DEALS --}}
-            @if(isset($sidebarDeals) && $sidebarDeals->count() > 0)
-                <div class="bg-white rounded-2xl border border-gray-200/90 p-5 sm:p-6 shadow-xs">
-                    <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
-                        <div>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#E11D48] block">Verified Discounts</span>
-                            <h3 class="text-base font-bold text-gray-950">Featured AI Deals</h3>
-                        </div>
-                        <a href="{{ route('deals.index') }}" class="text-xs font-semibold text-gray-600 hover:text-gray-950 transition">
-                            See all →
-                        </a>
-                    </div>
-
-                    <div class="space-y-4">
-                        @foreach($sidebarDeals as $deal)
-                            <div class="p-3.5 rounded-xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-gray-200 hover:shadow-md hover:scale-[1.04] transition-all duration-300 ease-out">
-                                <div class="flex items-start justify-between gap-3 mb-2.5">
-                                    <a href="{{ route('deals.go', $deal) }}" target="_blank" rel="noopener noreferrer nofollow"
-                                       class="w-11 h-11 rounded-md overflow-hidden bg-white border border-gray-200/80 shrink-0 flex items-center justify-center">
-                                        @if($deal->image_url)
-                                            <img src="{{ $deal->image_url }}" alt="{{ $deal->title }}" class="w-full h-full object-cover">
-                                        @else
-                                            <span class="text-[10px] font-bold text-gray-700">DEAL</span>
-                                        @endif
-                                    </a>
-                                    <span class="bg-[#E11D48] text-white text-[10px] font-bold px-2.5 py-1 rounded leading-none">
-                                        {{ $deal->badge_text ?: 'Deal' }}
-                                    </span>
-                                </div>
-
-                                <h4 class="text-sm font-bold text-gray-900 leading-snug mb-1 hover:text-[#E11D48] transition">
-                                    <a href="{{ route('deals.go', $deal) }}" target="_blank" rel="noopener noreferrer nofollow">
-                                        {{ $deal->title }}
-                                    </a>
-                                </h4>
-
-                                @if($deal->description)
-                                    <p class="text-xs text-gray-500 line-clamp-2 mb-3">{{ $deal->description }}</p>
-                                @endif
-
-                                <div class="flex items-center justify-between gap-2">
-                                    <a href="{{ route('deals.go', $deal) }}" target="_blank" rel="noopener noreferrer nofollow"
-                                       class="inline-flex items-center justify-center px-3 py-1 bg-white border border-gray-300 rounded text-xs font-bold text-gray-800 hover:bg-gray-900 hover:text-white hover:border-gray-900 transition">
-                                        {{ $deal->button_text ?: 'Shop Now' }}
-                                    </a>
-                                    @if($deal->coupon_code)
-                                        <span class="text-[11px] font-mono font-bold text-gray-600 bg-white border border-dashed border-gray-300 px-2 py-0.5 rounded">
-                                            {{ $deal->coupon_code }}
-                                        </span>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            {{-- WIDGET 2: TRENDING ARTICLES --}}
-            @if(isset($trendingPosts) && $trendingPosts->count() > 0)
-                <div class="bg-white rounded-2xl border border-gray-200/90 p-5 sm:p-6 shadow-xs">
-                    <div class="pb-3.5 mb-4 border-b border-gray-100">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600 block">Popular Now</span>
-                        <h3 class="text-base font-bold text-gray-950">Trending Articles</h3>
-                    </div>
-
-                    <div class="divide-y divide-gray-100">
-                        @foreach($trendingPosts as $index => $trending)
-                            <article class="py-3 first:pt-0 last:pb-0 flex items-start gap-3.5 group">
-                                <span class="text-xs font-mono font-bold text-gray-400 pt-0.5">
-                                    0{{ $index + 1 }}
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-orange-600 transition line-clamp-2 leading-snug">
-                                        <a href="{{ route('posts.show', $trending->slug) }}">
-                                            {{ $trending->title }}
-                                        </a>
-                                    </h4>
-                                    <div class="flex items-center gap-2 text-[11px] text-gray-400 mt-1">
-                                        <span>{{ $trending->category->name ?? 'AI News' }}</span>
-                                        <span>•</span>
-                                        <span>{{ number_format($trending->views_count) }} views</span>
-                                    </div>
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            {{-- WIDGET 3: COMPACT NEWSLETTER BOX --}}
-            <div class="bg-gray-950 rounded-2xl p-6 text-white border border-gray-800 shadow-xs">
-                <span class="text-[11px] font-bold uppercase tracking-widest text-orange-400 block mb-1">Free Newsletter</span>
-                <h3 class="text-base font-bold text-white mb-2">Weekly AI Digest & Deals</h3>
-                <p class="text-xs text-gray-400 leading-relaxed mb-4">
-                    Get the week's top AI breakthroughs and verified promo codes delivered to your inbox.
-                </p>
-                <form action="{{ route('newsletter.subscribe') }}" method="POST" class="space-y-2.5">
-                    @csrf
-                    <input type="email" name="email" required placeholder="you@company.com"
-                           class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-orange-400">
-                    <button type="submit"
-                            class="w-full py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-semibold transition cursor-pointer">
-                        Subscribe Free
-                    </button>
-                </form>
-            </div>
-
-        </aside>
     </div>
 
-    {{-- ======================================================== --}}
-    {{-- BLOCK 3: RELATED ARTICLES (3-COLUMN GRID)                --}}
-    {{-- ======================================================== --}}
-    @if($relatedPosts->count() > 0)
-        <section class="border-t border-gray-200/90 pt-10 sm:pt-14">
-            <div class="flex items-center justify-between mb-8">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-orange-600 block mb-1">More in this category</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight font-sans">
-                        Related Articles
-                    </h2>
-                </div>
-                <a href="{{ route('posts.index') }}" class="text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-950 transition">
-                    View all articles →
-                </a>
-            </div>
+    {{-- Sidebar --}}
+    <aside class="grid content-start gap-5 lg:sticky lg:top-28 lg:self-start" aria-label="More from AI Hub Insider">
+        @if(isset($trendingPosts) && $trendingPosts->count() > 0)
+            <section class="card p-5">
+                <p class="eyebrow">Trending now</p>
+                <ol class="mt-4 grid gap-1">
+                    @foreach($trendingPosts as $index => $trending)
+                        <li>
+                            <a href="{{ route('posts.show', $trending->slug) }}" class="group flex gap-3 rounded-xl p-2 transition hover:bg-paper">
+                                <span class="font-mono text-xs text-signal">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="min-w-0">
+                                    <span class="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover:text-signal">{{ $trending->title }}</span>
+                                    <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#8b93a7]">{{ $trending->category->name ?? $trending->typeLabel() }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                @foreach($relatedPosts as $related)
-                    @include('posts._card', ['post' => $related])
-                @endforeach
-            </div>
+        @if(isset($sidebarDeals) && $sidebarDeals->count() > 0)
+            <section class="card p-5">
+                <div class="flex items-center justify-between">
+                    <p class="eyebrow">Featured deals</p>
+                    <a href="{{ route('deals.index') }}" class="text-xs font-medium text-[#5a6275] hover:text-signal">All →</a>
+                </div>
+                <ul class="mt-4 grid gap-2">
+                    @foreach($sidebarDeals as $deal)
+                        <li>
+                            <a href="{{ route('deals.go', $deal) }}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="group flex items-center gap-3 rounded-xl border border-transparent p-2 transition hover:border-line hover:bg-paper">
+                                <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white">
+                                    @if($deal->image_url)
+                                        <img src="{{ $deal->image_url }}" alt="" width="40" height="40" loading="lazy" class="size-full object-cover">
+                                    @else
+                                        <span class="font-mono text-[9px] uppercase text-[#6b7385]">Deal</span>
+                                    @endif
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="line-clamp-1 text-sm font-medium text-ink group-hover:text-signal">{{ $deal->title }}</span>
+                                    <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-signal">{{ $deal->badge_text ?: 'Deal' }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        <section class="band-dark rounded-[1.25rem] p-5">
+            <div class="grid-lines-dark absolute inset-0 -z-10" aria-hidden="true"></div>
+            <p class="eyebrow eyebrow-dark">The weekly brief</p>
+            <p class="mt-2 font-display text-lg font-semibold leading-snug text-white">Every AI signal that mattered, in five minutes.</p>
+            <form action="{{ route('newsletter.subscribe') }}" method="POST" class="mt-4 grid gap-2">
+                @csrf
+                <label for="sidebar-newsletter" class="sr-only">Email address</label>
+                <input id="sidebar-newsletter" type="email" name="email" required placeholder="you@company.com" class="input-field input-dark py-2.5 text-xs">
+                <button type="submit" class="btn btn-light w-full py-2.5 text-xs">Subscribe free</button>
+            </form>
         </section>
-    @endif
+    </aside>
 </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const proseBody = document.getElementById('article-prose-body');
-    const tocBox = document.getElementById('article-toc-box');
-    const tocList = document.getElementById('article-toc-list');
-    if (!proseBody) return;
+{{-- ============================================================ --}}
+{{-- RELATED                                                       --}}
+{{-- ============================================================ --}}
+@if($relatedPosts->count() > 0)
+    <section class="shell mt-24 border-t border-line pt-16" aria-labelledby="related-title">
+        <div class="mb-10 flex items-end justify-between gap-4" data-reveal>
+            <div>
+                <span class="eyebrow">Keep reading</span>
+                <h2 id="related-title" class="section-title mt-3">Related Articles</h2>
+            </div>
+            <a href="{{ route('posts.index') }}" class="hidden text-sm font-medium text-[#5a6275] hover:text-signal sm:inline">View all articles →</a>
+        </div>
 
-    // Bọc các bảng <table> trong khung cuộn ngang mượt mà trên màn hình nhỏ
-    proseBody.querySelectorAll('table').forEach(table => {
-        if (!table.parentElement.classList.contains('table-scroll-wrapper')) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'table-scroll-wrapper overflow-x-auto my-6';
-            table.parentNode.insertBefore(wrapper, table);
-            wrapper.appendChild(table);
-        }
-    });
-
-    if (!tocBox || !tocList) return;
-
-    const headings = Array.from(proseBody.querySelectorAll('h2, h3'))
-        .filter(heading => heading.textContent.replace(/\u00a0/g, ' ').trim().length > 0);
-    if (headings.length < 2) return;
-
-    headings.forEach((heading, idx) => {
-        const text = heading.textContent.replace(/\u00a0/g, ' ').trim();
-        const stepNumber = idx + 1;
-        const id = heading.id || ('section-' + stepNumber);
-        heading.id = id;
-
-        const li = document.createElement('li');
-        if (heading.tagName.toLowerCase() === 'h3') {
-            li.className = 'pl-4 text-xs';
-        }
-
-        const link = document.createElement('a');
-        link.href = '#' + id;
-        link.className = 'hover:text-orange-600 transition flex items-baseline gap-2';
-        link.innerHTML = '<span class="font-mono text-xs text-gray-400">' + stepNumber + '.</span><span>' + text + '</span>';
-        li.appendChild(link);
-        tocList.appendChild(li);
-    });
-
-    if (tocList.children.length >= 2) {
-        tocBox.classList.remove('hidden');
-    }
-});
-</script>
-@endpush
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal-group="80">
+            @foreach($relatedPosts as $related)
+                @include('posts._card', ['post' => $related])
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection
