@@ -2,6 +2,77 @@
 
 @section('title', $post->title)
 @section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
+@section('canonical', route('posts.show', $post->slug))
+@section('og_type', 'article')
+@if($post->featured_image)
+    @section('og_image', url(Storage::url($post->featured_image)))
+@endif
+
+@push('structured_data')
+@php
+    $articleSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => $post->type === 'news' ? 'NewsArticle' : 'Article',
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => route('posts.show', $post->slug),
+        ],
+        'headline' => $post->title,
+        'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
+        'datePublished' => ($post->published_at ?? $post->created_at)?->toAtomString(),
+        'dateModified' => ($post->updated_at ?? $post->published_at ?? $post->created_at)?->toAtomString(),
+        'author' => [
+            '@type' => 'Person',
+            'name' => $post->author->name ?? 'AI Hub Editorial Team',
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => 'AI Hub Insider',
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('favicon.png?v=2'),
+            ],
+        ],
+    ];
+
+    if ($post->featured_image) {
+        $articleSchema['image'] = [url(Storage::url($post->featured_image))];
+    }
+
+    $breadcrumbItems = [
+        [
+            '@type' => 'ListItem',
+            'position' => 1,
+            'name' => 'AI Hub Insider',
+            'item' => route('home'),
+        ],
+    ];
+
+    if ($post->category) {
+        $breadcrumbItems[] = [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => $post->category->name,
+            'item' => route('categories.show', $post->category->slug),
+        ];
+    }
+
+    $breadcrumbItems[] = [
+        '@type' => 'ListItem',
+        'position' => count($breadcrumbItems) + 1,
+        'name' => $post->title,
+        'item' => route('posts.show', $post->slug),
+    ];
+
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $breadcrumbItems,
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -121,6 +192,7 @@
                         <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 mr-2">Related Topics:</span>
                         @foreach($post->tags as $tag)
                             <a href="{{ route('tags.show', $tag->slug) }}"
+                               rel="nofollow"
                                class="px-3 py-1 bg-gray-100 hover:bg-orange-50 hover:text-orange-700 text-gray-700 rounded-full text-xs font-medium transition border border-gray-200/80">
                                 #{{ $tag->name }}
                             </a>

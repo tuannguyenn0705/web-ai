@@ -46,6 +46,9 @@ class HomeController extends Controller
 
         $categories = Category::active()
             ->root()
+            ->whereHas('posts', function ($query) {
+                $query->published();
+            })
             ->withCount(['posts' => function ($query) {
                 $query->published();
             }])

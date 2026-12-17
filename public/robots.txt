@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /password
+Disallow: /deals/*/go
+
+Sitemap: https://aihubinsider.com/sitemap.xml

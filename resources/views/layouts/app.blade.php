@@ -16,11 +16,46 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('meta_description', 'AI Hub Insider - Latest AI News, In-Depth Tool Reviews, Tutorials & Exclusive Deals')">
-    <title>@yield('title', 'AI Hub Insider') - {{ config('app.name', 'AI Hub Insider') }}</title>
-    @hasSection('canonical')
-        <link rel="canonical" href="@yield('canonical')">
-    @endif
+    @php
+        $appName = config('app.name', 'AI Hub Insider');
+        $rawFullTitle = html_entity_decode(trim($__env->yieldContent('full_title')), ENT_QUOTES, 'UTF-8');
+        $rawTitle = html_entity_decode(trim($__env->yieldContent('title', $appName)), ENT_QUOTES, 'UTF-8');
+        $cleanTitle = preg_replace('/\s*[-—|]\s*' . preg_quote($appName, '/') . '$/u', '', $rawTitle) ?: $rawTitle;
+
+        $resolvedTitle = $rawFullTitle !== ''
+            ? $rawFullTitle
+            : (str_contains($cleanTitle, $appName) || mb_strlen($cleanTitle) > 65
+                ? $cleanTitle
+                : ($cleanTitle . ' - ' . $appName));
+        $rawDescription = html_entity_decode(trim($__env->yieldContent('meta_description')), ENT_QUOTES, 'UTF-8');
+        $resolvedDescription = $rawDescription !== ''
+            ? $rawDescription
+            : 'AI Hub Insider — Independent AI news, hands-on software reviews, tutorials, and verified AI tool deals.';
+        $resolvedCanonical = html_entity_decode(trim($__env->yieldContent('canonical')), ENT_QUOTES, 'UTF-8') ?: url()->current();
+        $resolvedOgType = trim($__env->yieldContent('og_type')) ?: 'website';
+        $resolvedOgImage = html_entity_decode(trim($__env->yieldContent('og_image')), ENT_QUOTES, 'UTF-8') ?: asset('favicon.png?v=2');
+        $resolvedRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    @endphp
+    <title>{{ $resolvedTitle }}</title>
+    <meta name="description" content="{{ $resolvedDescription }}">
+    <meta name="robots" content="{{ $resolvedRobots }}">
+    <link rel="canonical" href="{{ $resolvedCanonical }}">
+
+    <!-- Open Graph & Social SEO -->
+    <meta property="og:site_name" content="AI Hub Insider">
+    <meta property="og:type" content="{{ $resolvedOgType }}">
+    <meta property="og:title" content="{{ $resolvedTitle }}">
+    <meta property="og:description" content="{{ $resolvedDescription }}">
+    <meta property="og:url" content="{{ $resolvedCanonical }}">
+    <meta property="og:image" content="{{ $resolvedOgImage }}">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $resolvedTitle }}">
+    <meta name="twitter:description" content="{{ $resolvedDescription }}">
+    <meta name="twitter:image" content="{{ $resolvedOgImage }}">
+
+    @stack('structured_data')
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">

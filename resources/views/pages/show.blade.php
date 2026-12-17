@@ -2,6 +2,7 @@
 
 @section('title', $page->meta_title ?: $page->title)
 @section('meta_description', $page->meta_description ?: Str::limit(strip_tags($page->content), 160))
+@section('canonical', route('pages.show', $page->slug))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">

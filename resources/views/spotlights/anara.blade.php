@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Anara Review (2026): The AI Researcher With 97% Citation Accuracy, 300M+ Papers & Pricing')
-@section('meta_description', 'In-depth 2026 review of Anara (anara.com, formerly Unriddle): test 1-click passage-level citations across 300M+ papers and 10,000 files, MADQA benchmarks (97% accuracy), Zotero & PubMed sync, and Free vs Plus ($8/mo) vs Pro ($16/mo) pricing.')
+@section('title', 'Anara Review (2026): AI Research Workspace & Pricing')
+@section('meta_description', '2026 Anara (anara.com) review: passage-level citations across 300M+ papers, published MADQA benchmarks, Zotero/PubMed connectors, and Free vs Plus ($8/mo) vs Pro ($16/mo) pricing.')
 @section('canonical', route($spotlight['route']))
 
 @php
@@ -112,9 +112,9 @@
     <div id="product-information" class="scroll-mt-28">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                {{ $spotlight['name'] }} Product Information &amp; Scientific Accuracy Benchmark
+                {{ $spotlight['name'] }} Evaluation, Pricing &amp; Citation Benchmarks
             </h2>
-            <span class="text-xs text-slate-500">By AI Hub Editorial Team &bull; Updated {{ date('M d, Y') }}</span>
+            <span class="text-xs text-slate-500">Reviewed by Daniel Carter &bull; AI Hub Research Desk &bull; Updated {{ date('M d, Y') }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-10">

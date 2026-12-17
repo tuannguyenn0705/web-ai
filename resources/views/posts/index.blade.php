@@ -1,6 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Articles' . (request('type') ? ' - ' . ucfirst(request('type')) : ''))
+@php
+    $archiveTitle = match(request('type')) {
+        'news' => 'AI News',
+        'review' => 'AI Tool Reviews',
+        'tutorial' => 'AI Tutorials & Guides',
+        default => request()->filled('search') ? 'Search: ' . request('search') : 'All AI Articles',
+    };
+@endphp
+
+@section('title', $archiveTitle)
+@section('canonical', request('type') ? route('posts.index', ['type' => request('type')]) : route('posts.index'))
+@if(request()->filled('search'))
+    @section('meta_robots', 'noindex, follow')
+@endif
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

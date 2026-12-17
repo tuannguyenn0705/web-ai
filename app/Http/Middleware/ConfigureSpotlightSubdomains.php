@@ -57,6 +57,8 @@ class ConfigureSpotlightSubdomains
 
         URL::defaults(['base_domain' => $baseDomain]);
 
+        $request->attributes->set('is_spotlight_subdomain', $isSpotlightSubdomain);
+
         if ($isSpotlightSubdomain) {
             $port = $request->getPort();
             $portSuffix = ($port && ! in_array((int) $port, [80, 443], true)) ? ':'.$port : '';

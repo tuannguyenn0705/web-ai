@@ -16,27 +16,27 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'about-us',
                 'title' => 'About AI Hub Insider',
-                'meta_title' => 'About Us - AI Hub Insider',
-                'meta_description' => 'Learn about AI Hub Insider, our editorial mission, independent AI software testing methodology, and global team of analysts.',
+                'meta_title' => 'About Us & Editorial Testing Methodology',
+                'meta_description' => 'Learn about AI Hub Insider, our editorial mission, hands-on AI software testing methodology, and analyst standards.',
                 'is_active' => true,
                 'content' => '
                     <p class="lead"><strong>AI Hub Insider</strong> is an independent digital publication dedicated to helping professionals, developers, and creators navigate the rapidly evolving artificial intelligence ecosystem.</p>
                     <h2>Our Editorial Mission</h2>
-                    <p>Every week, hundreds of new AI tools, large language models, and automation platforms launch worldwide. Our mission is to cut through the marketing noise with rigorous, hands-on testing, real-world benchmarks, and practical tutorials you can apply immediately.</p>
-                    <h2>How We Test & Review AI Software</h2>
+                    <p>Every week, hundreds of new AI tools, frontier models, and automation platforms launch worldwide. Our mission is to cut through the marketing noise with structured workflow testing, clear separation between vendor claims and verified facts, and practical tutorials you can apply immediately.</p>
+                    <h2>How We Evaluate AI Software</h2>
                     <ul>
-                        <li><strong>Hands-On Evaluation:</strong> We test every AI tool in real production workflows—measuring output accuracy, latency, pricing value, and ease of integration.</li>
-                        <li><strong>Unbiased Ratings:</strong> Our editorial scores are determined solely by our research and testing team. Commercial partnerships never influence our review verdicts.</li>
-                        <li><strong>Verified Deals & Discounts:</strong> Our partnerships team works directly with leading AI software vendors to negotiate exclusive promo codes and verified discounts for our readers.</li>
+                        <li><strong>Workflow Walkthroughs &amp; Feature Checks:</strong> We test core product workflows—reviewing interface usability, pricing breakdowns, export options, and real-world limitations before publishing scores.</li>
+                        <li><strong>Transparent Evidence Standards:</strong> Whenever a vendor publishes self-reported marketing metrics (such as user counts or success rates), we label them explicitly as vendor-reported rather than presenting them as independent audit results.</li>
+                        <li><strong>Verified Deals &amp; Discounts:</strong> Our partnerships team works directly with leading AI software vendors to highlight verified student, trial, and promo discounts for our readers.</li>
                     </ul>
-                    <h2>Editorial Standards & Corrections</h2>
-                    <p>We update our reviews and comparisons continuously as models evolve (such as GPT-5, Claude 4, Gemini 2.0, and Cursor). If you spot an outdated metric or broken offer link, please reach out to our editorial desk at <a href="mailto:aihubinsider@gmail.com">aihubinsider@gmail.com</a>.</p>
+                    <h2>Editorial Standards &amp; Corrections</h2>
+                    <p>We update our reviews and comparisons continuously as frontier ecosystems evolve (including OpenAI GPT-6/Codex, Anthropic Claude, Google Gemini 4, Cursor, and autonomous workflow agents). If you spot an outdated metric or broken offer link, please reach out to our editorial desk at <a href="mailto:aihubinsider@gmail.com">aihubinsider@gmail.com</a>.</p>
                 ',
             ],
             [
                 'slug' => 'contact',
                 'title' => 'Contact & Partnerships',
-                'meta_title' => 'Contact Us & Advertise - AI Hub Insider',
+                'meta_title' => 'Contact Us & Partnerships',
                 'meta_description' => 'Get in touch with the AI Hub Insider editorial and partnerships team for tool submissions, affiliate deals, and media inquiries.',
                 'is_active' => true,
                 'content' => '
@@ -63,7 +63,7 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'affiliate-disclosure',
                 'title' => 'Affiliate Disclosure',
-                'meta_title' => 'FTC Affiliate Disclosure - AI Hub Insider',
+                'meta_title' => 'FTC Affiliate Disclosure',
                 'meta_description' => 'Full transparency regarding how AI Hub Insider uses affiliate links, promo codes, and partner commissions in compliance with FTC guidelines.',
                 'is_active' => true,
                 'content' => '
@@ -82,7 +82,7 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'privacy-policy',
                 'title' => 'Privacy Policy',
-                'meta_title' => 'Privacy Policy - AI Hub Insider',
+                'meta_title' => 'Privacy Policy',
                 'meta_description' => 'Read the AI Hub Insider Privacy Policy covering data collection, cookies, newsletter subscriptions, and third-party affiliate links.',
                 'is_active' => true,
                 'content' => '
@@ -103,7 +103,7 @@ class PageSeeder extends Seeder
             [
                 'slug' => 'terms-of-service',
                 'title' => 'Terms of Service',
-                'meta_title' => 'Terms of Service - AI Hub Insider',
+                'meta_title' => 'Terms of Service',
                 'meta_description' => 'Terms and conditions governing your use of the AI Hub Insider website, reviews, tutorials, and third-party software deals.',
                 'is_active' => true,
                 'content' => '

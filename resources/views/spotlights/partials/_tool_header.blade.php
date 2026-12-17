@@ -1,4 +1,7 @@
 {{-- Toolify-Inspired Product Specification Header, Preview Frame, Navigation Tabs & Quick Offer Strip --}}
+@if(!empty($isSubdomainRequest))
+    @section('meta_robots', 'noindex, follow')
+@endif
 @php
     $palette = match($spotlight['accent'] ?? 'blue') {
         'blue' => [
@@ -80,7 +83,7 @@
         <div class="hidden sm:flex items-center gap-2.5 text-xs text-slate-500">
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Verified {{ $spotlight['specs']['Verified On'] ?? '2026' }}</span>
+                <span>Reviewed {{ $spotlight['specs']['Last Reviewed'] ?? $spotlight['specs']['Verified On'] ?? 'Dec 2026' }}</span>
             </span>
             @if(!empty($spotlight['review_domain']))
                 <span class="text-slate-200">|</span>
@@ -201,11 +204,14 @@
                     <div class="aspect-[16/10] overflow-hidden bg-white relative">
                         @if(!empty($spotlight['preview_image']) && file_exists(public_path($spotlight['preview_image'])))
                             <img src="{{ asset($spotlight['preview_image']) }}"
-                                 alt="{{ $spotlight['name'] }} Official English Interface Preview"
+                                 alt="{{ $spotlight['name'] }} Interface & Workflow Walkthrough Preview"
                                  class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500">
                         @endif
                     </div>
                 </a>
+                <p class="mt-2 text-[11px] text-slate-500 text-center">
+                    Interface &amp; workflow preview evaluated in our {{ $spotlight['specs']['Last Reviewed'] ?? 'Dec 2026' }} walkthrough.
+                </p>
 
                 {{-- Dual Interactive Action Buttons Underneath Screenshot (Each Links to Its Specific Destination!) --}}
                 <div class="mt-4 flex flex-wrap sm:flex-nowrap items-center justify-end gap-3">

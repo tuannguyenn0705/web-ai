@@ -40,5 +40,8 @@ class PublishG20AiCyberSummitPostCommandTest extends TestCase
         $showResponse->assertSee('Dario Amodei');
         $showResponse->assertSee('Woolworths');
         $showResponse->assertSee('CI-ISAC Australia');
+        $showResponse->assertSee('Sources &amp; Primary References', false);
+        $showResponse->assertSee('https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks');
+        $showResponse->assertSee('https://www.asd.gov.au/news/2026-10-27-australian-signals-directorate-releases-seventh-annual-cyber-threat-report-2025-26');
     }
 }

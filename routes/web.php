@@ -23,37 +23,36 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// === DEDICATED AI REVIEW SUBDOMAINS (ADS-READY LANDING PAGES) ===
-// Primary Subdomains:
-// - aiapplyreview.aihubinsider.com  (Local: aiapplyreview.localhost:8000)
-// - anarareview.aihubinsider.com    (Local: anarareview.localhost:8000)
-// - typelessreview.aihubinsider.com (Local: typelessreview.localhost:8000)
-// - meshyreview.aihubinsider.com    (Local: meshyreview.localhost:8000)
+// === DEDICATED AI REVIEW SUBDOMAINS (KEPT LIVE FOR ADS — CANONICAL & NOINDEX TO /reviews/*) ===
+// - aiapplyreview.aihubinsider.com  -> canonical: /reviews/aiapply
+// - anarareview.aihubinsider.com    -> canonical: /reviews/anara
+// - typelessreview.aihubinsider.com -> canonical: /reviews/typeless
+// - meshyreview.aihubinsider.com    -> canonical: /reviews/meshy
 Route::domain('aiapplyreview.{base_domain}')
     ->where(['base_domain' => '.+'])
     ->group(function () {
-        Route::get('/', [SpotlightController::class, 'iapply'])->name('spotlights.iapply');
+        Route::get('/', [SpotlightController::class, 'iapply'])->name('spotlights.subdomain.iapply');
     });
 
 Route::domain('anarareview.{base_domain}')
     ->where(['base_domain' => '.+'])
     ->group(function () {
-        Route::get('/', [SpotlightController::class, 'anara'])->name('spotlights.anara');
+        Route::get('/', [SpotlightController::class, 'anara'])->name('spotlights.subdomain.anara');
     });
 
 Route::domain('typelessreview.{base_domain}')
     ->where(['base_domain' => '.+'])
     ->group(function () {
-        Route::get('/', [SpotlightController::class, 'typeless'])->name('spotlights.typeless');
+        Route::get('/', [SpotlightController::class, 'typeless'])->name('spotlights.subdomain.typeless');
     });
 
 Route::domain('meshyreview.{base_domain}')
     ->where(['base_domain' => '.+'])
     ->group(function () {
-        Route::get('/', [SpotlightController::class, 'meshy'])->name('spotlights.meshy');
+        Route::get('/', [SpotlightController::class, 'meshy'])->name('spotlights.subdomain.meshy');
     });
 
-// Alias Subdomains (in case visitors omit "review" or type "iapplyreview")
+// Alias Subdomains (kept active for ad/direct traffic, canonicalized to /reviews/*)
 Route::domain('{alias}.{base_domain}')
     ->where(['alias' => 'iapplyreview|aiapply|iapply', 'base_domain' => '.+'])
     ->group(function () {
@@ -87,13 +86,22 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{slug}', [PostController::class, 'show'])->name('posts.show');
 
-// Fallback Path Routes (/ai/iapply, /ai/aiapply, /ai/anara, /ai/typeless, /ai/meshy)
-Route::prefix('ai')->name('spotlights.path.')->group(function () {
-    Route::get('/iapply', [SpotlightController::class, 'iapply'])->name('iapply');
-    Route::get('/aiapply', [SpotlightController::class, 'iapply'])->name('aiapply');
-    Route::get('/anara', [SpotlightController::class, 'anara'])->name('anara');
-    Route::get('/typeless', [SpotlightController::class, 'typeless'])->name('typeless');
-    Route::get('/meshy', [SpotlightController::class, 'meshy'])->name('meshy');
+// Canonical AI Spotlight Review Pages (Primary SEO URLs under /reviews/*)
+Route::prefix('reviews')->group(function () {
+    Route::get('/aiapply', [SpotlightController::class, 'iapply'])->name('spotlights.iapply');
+    Route::permanentRedirect('/iapply', '/reviews/aiapply');
+    Route::get('/anara', [SpotlightController::class, 'anara'])->name('spotlights.anara');
+    Route::get('/typeless', [SpotlightController::class, 'typeless'])->name('spotlights.typeless');
+    Route::get('/meshy', [SpotlightController::class, 'meshy'])->name('spotlights.meshy');
+});
+
+// Legacy /ai/* paths permanently 301-redirected to canonical /reviews/*
+Route::prefix('ai')->group(function () {
+    Route::permanentRedirect('/iapply', '/reviews/aiapply')->name('spotlights.path.iapply');
+    Route::permanentRedirect('/aiapply', '/reviews/aiapply')->name('spotlights.path.aiapply');
+    Route::permanentRedirect('/anara', '/reviews/anara')->name('spotlights.path.anara');
+    Route::permanentRedirect('/typeless', '/reviews/typeless')->name('spotlights.path.typeless');
+    Route::permanentRedirect('/meshy', '/reviews/meshy')->name('spotlights.path.meshy');
 });
 
 // Deals & Affiliate AI

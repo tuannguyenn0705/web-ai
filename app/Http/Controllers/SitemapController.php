@@ -15,7 +15,11 @@ class SitemapController extends Controller
     public function index(): Response
     {
         $posts = Post::published()->latest('updated_at')->get();
-        $categories = Category::active()->get();
+        $categories = Category::active()
+            ->whereHas('posts', function ($query) {
+                $query->published();
+            })
+            ->get();
         $pages = Page::active()->get();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";

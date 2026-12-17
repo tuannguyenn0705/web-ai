@@ -1,7 +1,42 @@
 @extends('layouts.app')
 
-@section('title', 'Home - AI News, Reviews & Exclusive Deals')
+@section('full_title', 'AI Hub Insider — Latest AI News, Tool Reviews & Exclusive Deals')
 @section('meta_description', 'Independent artificial intelligence news, hands-on AI tool reviews, practical tutorials, and verified software discounts.')
+@section('canonical', route('home'))
+
+@push('structured_data')
+@php
+    $websiteSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => route('home') . '#organization',
+                'name' => 'AI Hub Insider',
+                'url' => route('home'),
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset('favicon.png?v=2'),
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => route('home') . '#website',
+                'url' => route('home'),
+                'name' => 'AI Hub Insider',
+                'description' => 'Independent artificial intelligence news, hands-on AI tool reviews, practical tutorials, and verified software discounts.',
+                'publisher' => ['@id' => route('home') . '#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => route('posts.index') . '?search={search_term_string}',
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 

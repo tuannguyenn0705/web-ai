@@ -4,52 +4,54 @@ namespace App\Http\Controllers;
 
 use App\Models\Deal;
 use App\Models\Post;
-use Illuminate\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class SpotlightController extends Controller
 {
     /**
-     * Display the dedicated iApply review & ads landing page.
+     * Display the dedicated AIApply review & ads landing page.
      */
-    public function iapply(): View
+    public function iapply(Request $request): Response
     {
-        return $this->renderSpotlight('iapply');
+        return $this->renderSpotlight($request, 'iapply');
     }
 
     /**
      * Display the dedicated ANARA review & ads landing page.
      */
-    public function anara(): View
+    public function anara(Request $request): Response
     {
-        return $this->renderSpotlight('anara');
+        return $this->renderSpotlight($request, 'anara');
     }
 
     /**
      * Display the dedicated Typeless review & ads landing page.
      */
-    public function typeless(): View
+    public function typeless(Request $request): Response
     {
-        return $this->renderSpotlight('typeless');
+        return $this->renderSpotlight($request, 'typeless');
     }
 
     /**
      * Display the dedicated Meshy AI review & ads landing page.
      */
-    public function meshy(): View
+    public function meshy(Request $request): Response
     {
-        return $this->renderSpotlight('meshy');
+        return $this->renderSpotlight($request, 'meshy');
     }
 
     /**
-     * Render a hardcoded AI spotlight review page with its bespoke theme and shared sidebar context.
+     * Render a hardcoded AI spotlight review page with subdomain canonical/noindex protection.
      */
-    protected function renderSpotlight(string $key): View
+    protected function renderSpotlight(Request $request, string $key): Response
     {
         $spotlights = config('spotlights.items', []);
         abort_unless(isset($spotlights[$key]), 404);
 
         $spotlight = $spotlights[$key];
         $otherSpotlights = collect($spotlights)->except($key)->values()->all();
+        $isSubdomainRequest = (bool) $request->attributes->get('is_spotlight_subdomain', false);
 
         $sidebarDeals = Deal::active()
             ->orderByDesc('is_featured')
@@ -64,11 +66,18 @@ class SpotlightController extends Controller
             ->take(3)
             ->get();
 
-        return view('spotlights.'.$key, compact(
+        $response = response()->view('spotlights.'.$key, compact(
             'spotlight',
             'otherSpotlights',
             'sidebarDeals',
-            'trendingPosts'
+            'trendingPosts',
+            'isSubdomainRequest'
         ));
+
+        if ($isSubdomainRequest) {
+            $response->header('X-Robots-Tag', 'noindex, follow');
+        }
+
+        return $response;
     }
 }

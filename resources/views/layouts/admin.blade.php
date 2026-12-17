@@ -111,7 +111,7 @@
             {{-- Chân Sidebar: LUÔN CỐ ĐỊNH Ở ĐÁY MÀN HÌNH, KHÔNG BỊ KHUẤT --}}
             <div class="p-5 border-t border-slate-200 bg-slate-100/70 flex-shrink-0">
                 <div class="px-1 mb-3.5">
-                    <p class="text-sm font-semibold text-slate-900 truncate">{{ auth()->user()->name ?? 'Admin AI Hub' }}</p>
+                    <p class="text-sm font-semibold text-slate-900 truncate">{{ auth()->user()->name ?? 'Daniel Carter' }}</p>
                     <p class="text-xs text-slate-500 truncate mt-0.5">{{ auth()->user()->email ?? 'adminaihub@gmail.com' }}</p>
                 </div>
 

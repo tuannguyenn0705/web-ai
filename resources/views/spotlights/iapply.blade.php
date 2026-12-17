@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'AIApply Review (2026): Auto-Apply Job Agent, ATS Resume Builder, Pricing & 40% Student Discount')
-@section('meta_description', 'In-depth 2026 review of AIApply (aiapply.co): test the Auto-Apply job agent across 20M+ listings, ATS resume & cover letter generator, Live Interview Buddy, pricing tiers, and 30%–40% promo discounts.')
+@section('title', 'AIApply Review (2026): Features, Pricing & 40% Off')
+@section('meta_description', '2026 AIApply (aiapply.co) review: Auto-Apply job matching workflow, ATS resume builder inspection, Live Interview Buddy, pricing tiers, and 40% student discount.')
 @section('canonical', route($spotlight['route']))
 
 @php
@@ -10,15 +10,15 @@
             'badge' => '30% OFF PROMO',
             'price' => 'Save 30%–50%',
             'title' => 'AIApply Auto-Apply & Pro Career Suite',
-            'description' => 'Automate daily job submissions across 20M+ live listings with tailored ATS resumes, custom cover letters, and seasonal 30%–50% plan savings.',
+            'description' => 'Automate tailored ATS resumes, custom cover letters, and job submissions with seasonal 30%–50% billing discounts.',
             'perks' => [
-                '76% of users land interviews in 10 days',
-                'Unlimited ATS resume & cover letter tailoring',
+                'Matches your profile against 20M+ indexed jobs*',
+                'Unlimited ATS resume & cover letter tailoring (Pro)',
                 'Auto-Apply 100 / 250 / 750 credit bundles',
             ],
             'cta' => 'Start Auto-Applying Now',
             'url' => 'https://www.aiapply.co/auto-apply?via=aihubinsider',
-            'note' => 'Seasonal 30% off & annual bundle discounts active',
+            'note' => '*Job index count & 76% rate reported by aiapply.co',
         ],
         [
             'badge' => '40% STUDENT OFF',
@@ -57,7 +57,7 @@
             'question' => 'How does AIApply\'s Auto-Apply feature actually work?',
             'answers' => [
                 '<a href="https://www.aiapply.co/auto-apply?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow" class="underline font-semibold text-blue-600 hover:text-blue-700">AIApply Auto Apply</a> scans over 20 million live job listings across thousands of global job boards and corporate career portals every day to find roles that match your target titles, salary floor, and location preferences.',
-                'Once you configure your preferences and approve your base resume profile, the agent automatically customizes your application materials and submits job applications on your behalf—helping 76% of active users land their first interview within 10 days.',
+                'Once you configure your preferences and approve your base resume profile, the agent customizes your application materials and submits job applications on your behalf. On its homepage, AIApply reports that up to 76% of active users land an interview within 10 days—though real-world results vary heavily by industry, seniority, and local hiring demand.',
             ],
         ],
         [
@@ -111,9 +111,9 @@
     <div id="product-information" class="scroll-mt-28">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                {{ $spotlight['name'] }} Product Information &amp; Hands-On Review
+                {{ $spotlight['name'] }} Evaluation, Pricing &amp; Feature Breakdown
             </h2>
-            <span class="text-xs text-slate-500">By AI Hub Editorial Team &bull; Updated {{ date('M d, Y') }}</span>
+            <span class="text-xs text-slate-500">Reviewed by Daniel Carter &bull; AI Hub Research Desk &bull; Updated {{ date('M d, Y') }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-10">
@@ -123,9 +123,8 @@
 
                 {{-- FTC Affiliate & Editorial Disclosure --}}
                 <div class="bg-white border border-slate-200/80 rounded-xl px-4 py-3 text-xs text-slate-500 mb-6 leading-relaxed">
-                    <strong class="text-slate-700 font-semibold">Transparency Disclosure:</strong>
-                    AI Hub Insider independently evaluates AI career and productivity software. Some links on this page are partner referral links, meaning we may earn a commission at no extra cost to you. Read our
-                    <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-slate-800 underline hover:text-blue-600 font-medium">Affiliate Disclosure</a>.
+                    <strong class="text-slate-700 font-semibold">Transparency &amp; Evidence Note:</strong>
+                    We evaluated AIApply's account onboarding, ATS resume parser, pricing plans, and student verification flow directly, while clearly marking self-reported platform figures (such as interview rates and user counts) as unverified vendor claims. Partner links may earn a commission at no cost to you (<a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-slate-800 underline hover:text-blue-600 font-medium">Affiliate Disclosure</a>).
                 </div>
 
                 {{-- DEDICATED PARTNER BANNER SLOT (TOP) --}}
@@ -137,19 +136,25 @@
 
                         <h2 id="aiapply-overview" class="scroll-mt-28">What Is AIApply (aiapply.co)?</h2>
                         <p>
-                            Sending out dozens of generic resumes every week only to get ghosted by corporate Applicant Tracking Systems (ATS) is the most exhausting part of modern job hunting. <strong>AIApply</strong> (<a href="{{ $spotlight['ref_url'] }}" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co</a>) replaces manual job board grinding with an automated AI career engine trusted by over <strong>2,064,300+ users</strong>—having helped candidates land more than <strong>739,400+ job interviews</strong> at companies including Microsoft, Meta, SpaceX, Deloitte, Stripe, and Dropbox.
+                            Sending out dozens of generic resumes every week without hearing back from Applicant Tracking Systems (ATS) is exhausting. <strong>AIApply</strong> (<a href="{{ $spotlight['ref_url'] }}" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co</a>) bundles resume tailoring, cover letter drafting, automated job submission, and interview prep into one workflow. According to figures published by AIApply, the platform serves over <strong>2M+ job seekers</strong> across a <strong>20M+ indexed job database</strong>.
                         </p>
                         <p>
-                            Instead of using separate tools for resume writing, job tracking, and interview prep, AIApply connects every stage of the hiring funnel: scanning <strong>20M+ live job listings</strong>, tailoring your resume and cover letter to each specific job description, submitting applications automatically, and coaching you live during interviews. According to platform metrics, <strong>76% of users land an interview within their first 10 days</strong>.
+                            Instead of switching between separate tools for resume editing and application tracking, AIApply lets you import a LinkedIn profile or PDF resume, match keywords against target job descriptions, and queue automated applications. Note that while AIApply advertises a <strong>76% 10-day interview rate</strong> and <strong>739,400+ landed interviews</strong> in its marketing materials, AI Hub Insider has not independently audited those longitudinal outcome claims—you should treat them as vendor benchmarks and inspect your tailored drafts before turning on bulk submissions.
                         </p>
 
-                        <h2 id="aiapply-features" class="scroll-mt-28">Core AI Modules &amp; Career Automation Features</h2>
+                        <h2 id="aiapply-evaluation" class="scroll-mt-28">How We Evaluated AIApply &amp; What Works Best</h2>
                         <ul>
-                            <li><strong>Auto Apply Agent (<a href="https://www.aiapply.co/auto-apply?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/auto-apply</a>):</strong> Continuously matches your profile against 20M+ global openings and submits tailored applications automatically on your behalf (with over 372,200+ roles applied to recently).</li>
-                            <li><strong>ATS-Optimized AI Resume Builder (<a href="https://www.aiapply.co/resume-builder?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/resume-builder</a>):</strong> Generates role-specific resumes from scratch or via 1-click LinkedIn import, highlighting the exact skills and metrics recruiters filter for.</li>
-                            <li><strong>Instant AI Cover Letter Generator (<a href="https://www.aiapply.co/cover-letter-generator?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/cover-letter-generator</a>):</strong> Crafts persuasive, job-aligned cover letters in seconds without generic boilerplate fluff.</li>
-                            <li><strong>Live Interview Buddy (<a href="https://www.aiapply.co/interview-answer-buddy?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/interview-answer-buddy</a>):</strong> Real-time desktop and screen interview copilot (4.7/5 rating) that provides live answer prompts during interviews plus detailed post-interview feedback.</li>
-                            <li><strong>50+ Language Resume Translator &amp; Free ATS Tools (<a href="https://www.aiapply.co/tools?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/tools</a>):</strong> Translate resumes for international roles, run free ATS keyword scans, calculate expected salary bands, and generate follow-up emails.</li>
+                            <li><strong>ATS Resume Formatting Inspection:</strong> In our walkthrough of the <a href="https://www.aiapply.co/resume-builder?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">AI Resume Builder</a> and free <a href="https://www.aiapply.co/tools?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">ATS Resume Checker</a>, output uses clean single-column hierarchy that avoids decorative tables/graphics likely to confuse Workday or Greenhouse parsers. However, generated bullet metrics still need human verification to ensure numbers match your real experience.</li>
+                            <li><strong>Pricing &amp; Add-On Transparency:</strong> Beware that the base Pro Toolkit (~$29/mo) covers unlimited resumes and cover letters, whereas automated submissions (<a href="https://www.aiapply.co/auto-apply?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">Auto Apply credits</a>) and <a href="https://www.aiapply.co/interview-answer-buddy?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">Interview Buddy</a> carry separate tier pricing—test the $0 tools first before committing.</li>
+                            <li><strong>Best Use Case vs. Manual Applying:</strong> Auto-Apply works best for high-volume entry/mid-level roles with standardized screening forms; for senior or strategic roles, use AIApply purely to draft tailored materials and submit manually.</li>
+                        </ul>
+
+                        <h2 id="aiapply-features" class="scroll-mt-28">Core AI Modules &amp; Features</h2>
+                        <ul>
+                            <li><strong>Auto Apply Agent (<a href="https://www.aiapply.co/auto-apply?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/auto-apply</a>):</strong> Scans job listings matching your title, salary floor, and remote filters to queue automated submissions on your behalf.</li>
+                            <li><strong>ATS AI Resume &amp; Cover Letter Builders (<a href="https://www.aiapply.co/resume-builder?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/resume-builder</a>):</strong> Tailors role-specific bullets from scratch or via 1-click LinkedIn import.</li>
+                            <li><strong>Live Interview Buddy (<a href="https://www.aiapply.co/interview-answer-buddy?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/interview-answer-buddy</a>):</strong> Screen copilot providing structured talking points during mock practice or live video interviews plus post-session feedback.</li>
+                            <li><strong>50+ Language Resume Translator &amp; Free ATS Tools (<a href="https://www.aiapply.co/tools?via=aihubinsider" target="_blank" rel="noopener noreferrer sponsored nofollow">aiapply.co/tools</a>):</strong> Free standalone ATS keyword scanner, salary estimator, and multi-language resume translator.</li>
                         </ul>
                     </div>
 
@@ -227,8 +232,8 @@
                                 Keep in Mind
                             </h3>
                             <ul class="space-y-2 text-xs sm:text-sm text-rose-950">
-                                <li>• Auto-Apply volume credits and Interview Buddy can be billed as separate add-ons from the base Resume Toolkit.</li>
-                                <li>• Reviewing high-priority applications in hybrid/manual mode is still recommended for dream executive roles.</li>
+                                <li>• Auto-Apply volume credits and Interview Buddy can be billed separately from the base Resume Toolkit.</li>
+                                <li>• Marketing figures like the 76% 10-day interview rate are vendor-reported and not independently audited—avoid blind auto-applying for senior roles without reviewing drafts first.</li>
                             </ul>
                         </div>
                     </div>
@@ -236,10 +241,10 @@
                     {{-- FINAL VERDICT & HIGHLIGHTED REF CTA --}}
                     <div class="mt-8 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50/70 to-blue-50 border border-blue-200/90 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xs">
                         <div>
-                            <span class="text-[11px] font-bold uppercase tracking-widest text-blue-700 block mb-1">Final Verdict • 4.8 / 5.0</span>
-                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950 mb-1.5">Ready to Land Interviews in Days Instead of Weeks?</h3>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-blue-700 block mb-1">Editorial Score • 4.6 / 5.0</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-950 mb-1.5">Streamline Your Applications — Start With the Free ATS Check</h3>
                             <p class="text-xs sm:text-sm text-slate-600 max-w-xl">
-                                Join 2,064,000+ job seekers on AIApply.co to automate daily applications, tailor ATS-ready resumes in seconds, and claim up to 30%–40% off today.
+                                Test AIApply's free ATS resume scanner first, then unlock 30% seasonal billing or 40% verified student savings if the workflow fits your job search.
                             </p>
                         </div>
                         <a href="{{ $spotlight['primary_url'] ?? $spotlight['ref_url'] }}"

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tag;
-use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
@@ -20,6 +19,8 @@ class TagController extends Controller
             ->latest('published_at')
             ->paginate(15);
 
-        return view('tags.show', compact('tag', 'posts'));
+        return response()
+            ->view('tags.show', compact('tag', 'posts'))
+            ->header('X-Robots-Tag', 'noindex, follow');
     }
 }

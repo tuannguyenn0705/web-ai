@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Meshy AI Review (2026): Meshy 7.5 3D Generator, Desktop 3D Agent, Pricing & 70% Student Deal')
-@section('meta_description', 'Visual 2026 review of Meshy AI (meshy.ai): explore Meshy 7.5 8K PBR textures, Desktop 3D Agent, Auto-Split 3D printing, Free vs Pro pricing, up to 50% promo, 70% Student Beans discount, $1 referral & refund rules.')
+@section('title', 'Meshy AI Review (2026): 3D Generator, Agent & Pricing')
+@section('meta_description', '2026 Meshy AI (meshy.ai) review: Meshy 7.5 8K PBR textures, Desktop 3D Agent, Auto-Split printing, Free vs Pro pricing, up to 50% promo, 70% student deal & refund rules.')
 @section('canonical', route($spotlight['route']))
 
 @php
@@ -125,7 +125,7 @@
                     {{ $spotlight['name'] }} Deals, 3D Showcase &amp; Specs
                 </h2>
             </div>
-            <span class="text-xs text-slate-500">Verified {{ date('M d, Y') }}</span>
+            <span class="text-xs text-slate-500">Reviewed by Daniel Carter &bull; AI Hub Research Desk &bull; Updated {{ date('M d, Y') }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-10">

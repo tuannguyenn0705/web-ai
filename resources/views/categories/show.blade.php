@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $category->name)
+@section('title', $category->name . ' — AI Articles & Guides')
+@section('meta_description', $category->description ?: ('Latest ' . $category->name . ' news, hands-on reviews, and guides on AI Hub Insider.'))
+@section('canonical', route('categories.show', $category->slug))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

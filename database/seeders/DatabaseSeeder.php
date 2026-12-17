@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'adminaihub@gmail.com'],
             [
-                'name' => 'Admin AI Hub',
+                'name' => 'Daniel Carter',
                 'password' => bcrypt('Tuan2006@'),
                 'email_verified_at' => now(),
             ]

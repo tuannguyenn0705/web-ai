@@ -39,7 +39,7 @@ class PublishPostQuantumCryptoBreakthroughCommand extends Command
 
         if (! $author) {
             $author = User::create([
-                'name' => 'Admin AI Hub',
+                'name' => 'Daniel Carter',
                 'email' => 'adminaihub@gmail.com',
                 'password' => Hash::make('Tuan2006@'),
                 'email_verified_at' => now(),

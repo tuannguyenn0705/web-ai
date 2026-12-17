@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Typeless Review (2026): AI Voice Dictation at 220 WPM, Pricing, $5 Credit & 50% Student Offer')
-@section('meta_description', 'Complete 2026 review of Typeless (typeless.com): test 220 WPM AI voice dictation across macOS, Windows, iOS & Android, compare Free vs Pro ($12/mo), and claim the $5 referral credit or 50% student discount.')
+@section('title', 'Typeless Review (2026): AI Voice Dictation & Pricing')
+@section('meta_description', '2026 Typeless (typeless.com) review: voice dictation across macOS, Windows, iOS & Android, zero data retention privacy, Free vs Pro ($12/mo), $5 credit & 50% student off.')
 @section('canonical', route($spotlight['route']))
 
 @php
@@ -112,9 +112,9 @@
     <div id="product-information" class="scroll-mt-28">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                {{ $spotlight['name'] }} Product Information &amp; Hands-On Benchmark
+                {{ $spotlight['name'] }} Evaluation, Privacy &amp; Pricing Guide
             </h2>
-            <span class="text-xs text-slate-500">By AI Hub Editorial Team &bull; Updated {{ date('M d, Y') }}</span>
+            <span class="text-xs text-slate-500">Reviewed by Daniel Carter &bull; AI Hub Research Desk &bull; Updated {{ date('M d, Y') }}</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-10">

@@ -39,7 +39,7 @@ class PublishG20AiCyberSummitPostCommand extends Command
 
         if (! $author) {
             $author = User::create([
-                'name' => 'Admin AI Hub',
+                'name' => 'Daniel Carter',
                 'email' => 'adminaihub@gmail.com',
                 'password' => Hash::make('Tuan2006@'),
                 'email_verified_at' => now(),
@@ -133,11 +133,11 @@ class PublishG20AiCyberSummitPostCommand extends Command
         return <<<'HTML'
 <p>Two weeks before Christmas is supposed to be the busiest, most predictable stretch of the year for grocery chains, parcel carriers, and retail banks. Instead, Australia just spent the first half of December watching major household brands get knocked sideways by a relentless wave of cyberattacks—and the fallout has now spilled straight onto the sidelines of the <strong>G20 Leaders' Summit in Florida</strong>.</p>
 
-<p>On December 11, Australian Prime Minister <strong>Anthony Albanese</strong> confirmed he is sitting down directly with three of the most powerful figures in artificial intelligence: OpenAI's <strong>Sam Altman</strong>, Alphabet's <strong>Sundar Pichai</strong>, and Anthropic's <strong>Dario Amodei</strong>. This isn't a polite photo op about data-center investments. Albanese is bringing a blunt message from intelligence chiefs back home: autonomous AI tools have turned cybercrime into a high-speed factory, and governments are tired of cleaning up the mess alone.</p>
+<p>On December 11, Australian Prime Minister <strong>Anthony Albanese</strong> confirmed he is sitting down directly with three of the most powerful figures in artificial intelligence: OpenAI's <strong>Sam Altman</strong>, Alphabet's <strong>Sundar Pichai</strong>, and Anthropic's <strong>Dario Amodei</strong> (<a href="https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks" target="_blank" rel="noopener noreferrer">The Guardian</a>). This isn't a polite photo op about data-center investments. Albanese is bringing a blunt message from intelligence chiefs back home: autonomous AI tools have turned cybercrime into a high-speed factory, and governments are tired of cleaning up the mess alone.</p>
 
 <h2 id="what-happened-in-australia">What Actually Happened in Australia This Week?</h2>
 
-<p>If you haven't been following the Australian headlines closely, the sheer breadth of the disruption explains why Canberra hit the panic button. Normally, a big breach hits one unlucky company and dominates the news cycle for a week. This time, at least <strong>six critical infrastructure sectors</strong> took confirmed hits almost back-to-back, forcing the Critical Infrastructure Information Sharing and Analysis Centre (<strong>CI-ISAC Australia</strong>) to raise its national threat level from <em>Guarded</em> to <em>Elevated</em>.</p>
+<p>If you haven't been following the Australian headlines closely, the sheer breadth of the disruption explains why Canberra hit the panic button. Normally, a big breach hits one unlucky company and dominates the news cycle for a week. This time, at least <strong>six critical infrastructure sectors</strong> took confirmed hits almost back-to-back, forcing the Critical Infrastructure Information Sharing and Analysis Centre (<a href="https://industrialcyber.co/critical-infrastructure/ci-isac-warns-of-escalating-cyberattacks-on-australian-critical-infrastructure-as-ai-tools-boost-breaches-ransomware-threats/" target="_blank" rel="noopener noreferrer">CI-ISAC Australia</a>) to raise its national threat level from <em>Guarded</em> to <em>Elevated</em>.</p>
 
 <table>
     <thead>
@@ -170,7 +170,7 @@ class PublishG20AiCyberSummitPostCommand extends Command
     </tbody>
 </table>
 
-<p>Zoom out from the brand names and the underlying numbers are even uglier. According to the <strong>Australian Signals Directorate (ASD)</strong> and the Australian Cyber Security Centre, cybercrime reports are now landing at a pace of roughly <strong>one every six minutes</strong>, adding up to more than 82,000 incidents a year. ASD Director-General Abigail Bradshaw put it plainly: the country has stepped into a "new era of accelerated threats."</p>
+<p>Zoom out from the brand names and the underlying numbers are even uglier. According to the <a href="https://www.asd.gov.au/news/2026-10-27-australian-signals-directorate-releases-seventh-annual-cyber-threat-report-2025-26" target="_blank" rel="noopener noreferrer"><strong>Australian Signals Directorate (ASD) Annual Cyber Threat Report</strong></a>, cybercrime reports are now landing at a pace of roughly <strong>one every six minutes</strong>, adding up to more than 82,000 incidents a year—while <a href="https://www.theguardian.com/technology/2026/dec/16/cyber-attacks-in-australia-data-breach-woolworths-hack-who-what-has-been-how-many-companies-hacked-list-today-latest-news-update" target="_blank" rel="noopener noreferrer">Woolworths' December incidents alone</a> disrupted retail supply chains nationwide. ASD Director-General Abigail Bradshaw warned that the country has stepped into a "new era of accelerated threats."</p>
 
 <h2 id="how-ai-agents-changed-the-math">How Autonomous AI Agents Turned Hacking Into an Assembly Line</h2>
 
@@ -178,7 +178,7 @@ class PublishG20AiCyberSummitPostCommand extends Command
 
 <p>What changed in late 2026 is speed and chaining. Threat intel teams and cloud telemetry—including network sensors from AWS—are no longer just seeing criminals use chatbots to draft lures. They're watching <strong>autonomous AI agents</strong> scan public infrastructure, fingerprint unpatched services, chain minor misconfigurations together, and execute dozens of exploit steps inside a few minutes. Work that used to take a mid-tier ransomware crew three days of manual probing now runs on autopilot while the operator sleeps.</p>
 
-<p>Even more telling, this week also saw <strong>OpenAI and Trail of Bits</strong> jointly disclose critical unpatched parsing flaws in widely deployed libraries like <code>orjson</code> (involving key-cache manipulation and token spoofing), right ahead of CISA's December 12 patch deadline for actively exploited enterprise and AI guardrail bugs. Defenders are racing to patch foundational software at the exact moment attackers have automated the hunt for every missed server.</p>
+<p>Even more telling, this week also saw <strong>OpenAI and Trail of Bits</strong> jointly disclose five critical unpatched flaws in the widely deployed Python library <code>orjson</code> (involving key-cache manipulation and heap overflows, <a href="https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/" target="_blank" rel="noopener noreferrer">reported by BleepingComputer</a>), right ahead of CISA's December 12 patch deadline for actively exploited enterprise and AI guardrail bugs. Defenders are racing to patch foundational software at the exact moment attackers have automated the hunt for every missed server.</p>
 
 <h2 id="awkward-truth-at-g20">The Awkward Truth Waiting at the G20 Table</h2>
 
@@ -207,6 +207,15 @@ class PublishG20AiCyberSummitPostCommand extends Command
 </ul>
 
 <p>The G20 sideline talks with Altman, Pichai, and Amodei mark a genuine turning point: AI cybersecurity is no longer a theoretical debate for policy think tanks. When a cyberattack stops people from buying groceries two weeks before Christmas, it becomes front-page politics—and 2027 is only three weeks away.</p>
+
+<h2 id="sources-and-references">Sources &amp; Primary References</h2>
+<ul>
+    <li><a href="https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks" target="_blank" rel="noopener noreferrer">The Guardian — Anthony Albanese meets AI CEOs Sam Altman, Sundar Pichai &amp; Dario Amodei at G20 Summit</a></li>
+    <li><a href="https://www.asd.gov.au/news/2026-10-27-australian-signals-directorate-releases-seventh-annual-cyber-threat-report-2025-26" target="_blank" rel="noopener noreferrer">Australian Signals Directorate (ASD) — Annual Cyber Threat Report 2025–26 (1 report every 6 minutes)</a></li>
+    <li><a href="https://industrialcyber.co/critical-infrastructure/ci-isac-warns-of-escalating-cyberattacks-on-australian-critical-infrastructure-as-ai-tools-boost-breaches-ransomware-threats/" target="_blank" rel="noopener noreferrer">Industrial Cyber — CI-ISAC Australia raises critical infrastructure threat level to Elevated</a></li>
+    <li><a href="https://www.theguardian.com/technology/2026/dec/16/cyber-attacks-in-australia-data-breach-woolworths-hack-who-what-has-been-how-many-companies-hacked-list-today-latest-news-update" target="_blank" rel="noopener noreferrer">The Guardian — Timeline of Australian retail, banking, and logistics cyber incidents</a></li>
+    <li><a href="https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/" target="_blank" rel="noopener noreferrer">BleepingComputer — OpenAI &amp; Trail of Bits public disclosure on unpatched orjson flaws</a></li>
+</ul>
 HTML;
     }
 }
