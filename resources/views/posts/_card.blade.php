@@ -1,52 +1,40 @@
-{{-- Post Card Component --}}
-<article class="relative bg-white rounded-2xl border border-gray-200/90 shadow-xs overflow-hidden hover:shadow-xl hover:border-gray-300 hover:scale-[1.06] hover:-translate-y-1 hover:z-20 transition-all duration-300 ease-out group flex flex-col">
-    {{-- Thumbnail --}}
-    <a href="{{ route('posts.show', $post->slug) }}" class="block aspect-w-16 aspect-h-9 bg-stone-100 h-48 overflow-hidden relative">
-        @if($post->featured_image)
-            <img src="{{ Storage::url($post->featured_image) }}" alt="{{ $post->title }}"
-                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+{{-- Post card: media · category · title · two-line dek · byline --}}
+@php
+    $cardImage = $post->featuredImageUrl();
+    $cardUrl = route('posts.show', $post->slug);
+@endphp
+<article data-reveal data-glow class="card card-lift group flex flex-col overflow-hidden">
+    <a href="{{ $cardUrl }}" class="card-media block aspect-[16/10]" tabindex="-1" aria-hidden="true">
+        @if($cardImage)
+            <img src="{{ $cardImage }}" alt="" width="640" height="400" loading="lazy" decoding="async" class="size-full object-cover">
         @else
-            <div class="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center text-white p-4 group-hover:scale-110 transition-transform duration-500">
-                <span class="text-xs font-bold tracking-widest uppercase text-orange-400 font-mono">AI HUB</span>
-                <span class="text-[11px] text-slate-400 mt-1 font-medium uppercase tracking-wider">{{ $post->category->name ?? 'Article' }}</span>
+            <div class="grid-lines-dark grid size-full place-items-center bg-ink">
+                <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9aa3b8]">{{ $post->category->name ?? 'AI Hub' }}</span>
             </div>
         @endif
+        <span class="absolute left-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white backdrop-blur">{{ $post->typeLabel() }}</span>
     </a>
 
-    <div class="p-5 flex flex-col flex-grow">
-        {{-- Category & Type --}}
-        <div class="flex items-center space-x-2 mb-3">
-            <span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                {{ $post->category->name ?? 'Uncategorized' }}
-            </span>
-            <span class="text-xs font-medium text-gray-400">
-                @switch($post->type)
-                    @case('news') News @break
-                    @case('review') Review @break
-                    @case('tutorial') Tutorial @break
-                @endswitch
-            </span>
-        </div>
+    <div class="flex grow flex-col p-5 sm:p-6">
+        @if($post->category)
+            <a href="{{ route('categories.show', $post->category->slug) }}" class="eyebrow relative z-10 w-fit hover:text-signal">{{ $post->category->name }}</a>
+        @endif
 
-        {{-- Title --}}
-        <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-orange-600 transition">
-            <a href="{{ route('posts.show', $post->slug) }}">
-                {{ $post->title }}
-            </a>
+        <h3 class="mt-3 text-lg font-semibold leading-snug text-ink transition-colors group-hover:text-signal">
+            <a href="{{ $cardUrl }}" class="line-clamp-2 after:absolute after:inset-0 after:content-['']">{{ $post->title }}</a>
         </h3>
 
-        {{-- Excerpt --}}
-        <p class="text-gray-600 text-sm line-clamp-3 mb-4 flex-grow">
-            {{ $post->excerpt ?? Str::limit(strip_tags($post->content), 120) }}
+        <p class="mt-2 line-clamp-2 grow text-sm leading-relaxed text-[#5a6275]">
+            {{ $post->excerpt ?: Str::limit(strip_tags($post->content), 140) }}
         </p>
 
-        {{-- Meta --}}
-        <div class="flex items-center justify-between text-xs text-gray-400 border-t border-gray-100 pt-3">
-            <div class="flex items-center space-x-3">
-                <span>{{ $post->author->name ?? 'Admin' }}</span>
-                <span>{{ $post->published_at?->format('M d, Y') }}</span>
-            </div>
-            <span>{{ number_format($post->views_count) }} views</span>
+        <div class="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs text-[#6b7385]">
+            <span class="truncate">{{ $post->author->name ?? 'Daniel Carter' }}</span>
+            <span class="flex shrink-0 items-center gap-2 font-mono text-[11px]">
+                <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('M j, Y') }}</time>
+                <span class="text-line">/</span>
+                <span>{{ $post->readingMinutes() }} min</span>
+            </span>
         </div>
     </div>
 </article>

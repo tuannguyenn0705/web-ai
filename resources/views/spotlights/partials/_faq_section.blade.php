@@ -25,6 +25,26 @@
     };
 @endphp
 
+@if(!empty($faqs))
+@push('structured_data')
+@php
+    $faqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($faqs)->map(fn ($faqItem) => [
+            '@type' => 'Question',
+            'name' => $faqItem['question'],
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => trim(preg_replace('/\s+/', ' ', strip_tags(implode(' ', $faqItem['answers'] ?? [])))),
+            ],
+        ])->values()->all(),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
+@endif
+
 <section id="faq-section" class="relative overflow-hidden bg-white text-slate-900 border-t border-slate-200/80 pt-14 pb-16 sm:pt-16 sm:pb-20 -mb-16 scroll-mt-24">
     {{-- Subtle Soft Ambient Tint --}}
     <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full blur-[120px] pointer-events-none {{ $faqTheme['glow'] }}"></div>

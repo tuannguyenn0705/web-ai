@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     /**
      * Homepage - displays featured stories, verified AI deals, and latest 9 articles.
      */
-    public function index()
+    public function index(): View
     {
         $featuredPosts = Post::published()
             ->featured()
@@ -57,6 +58,13 @@ class HomeController extends Controller
 
         $spotlights = config('spotlights.items', []);
 
-        return view('home', compact('featuredPosts', 'featuredDeals', 'latestPosts', 'categories', 'spotlights'));
+        $stats = [
+            'articles' => Post::published()->count(),
+            'reviews' => Post::published()->ofType('review')->count() + count($spotlights),
+            'deals' => Deal::active()->count(),
+            'topics' => $categories->count(),
+        ];
+
+        return view('home', compact('featuredPosts', 'featuredDeals', 'latestPosts', 'categories', 'spotlights', 'stats'));
     }
 }

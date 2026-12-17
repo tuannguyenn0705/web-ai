@@ -3,500 +3,348 @@
 @section('full_title', 'AI Hub Insider — Latest AI News, Tool Reviews & Exclusive Deals')
 @section('meta_description', 'Independent artificial intelligence news, hands-on AI tool reviews, practical tutorials, and verified software discounts.')
 @section('canonical', route('home'))
+@section('flush_top', true)
 
 @push('structured_data')
 @php
-    $websiteSchema = [
+    $homeItemList = [
         '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'Organization',
-                '@id' => route('home') . '#organization',
-                'name' => 'AI Hub Insider',
-                'url' => route('home'),
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => asset('favicon.png?v=2'),
-                ],
-            ],
-            [
-                '@type' => 'WebSite',
-                '@id' => route('home') . '#website',
-                'url' => route('home'),
-                'name' => 'AI Hub Insider',
-                'description' => 'Independent artificial intelligence news, hands-on AI tool reviews, practical tutorials, and verified software discounts.',
-                'publisher' => ['@id' => route('home') . '#organization'],
-                'potentialAction' => [
-                    '@type' => 'SearchAction',
-                    'target' => route('posts.index') . '?search={search_term_string}',
-                    'query-input' => 'required name=search_term_string',
-                ],
-            ],
-        ],
+        '@type' => 'ItemList',
+        'name' => 'Latest AI news and reviews on AI Hub Insider',
+        'itemListElement' => $latestPosts->values()->map(fn ($post, $index) => [
+            '@type' => 'ListItem',
+            'position' => $index + 1,
+            'url' => route('posts.show', $post->slug),
+            'name' => $post->title,
+        ])->all(),
     ];
 @endphp
-<script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($homeItemList, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush
 
 @section('content')
 
-{{-- ======================================================== --}}
-{{-- 1. HERO SECTION                                          --}}
-{{-- ======================================================== --}}
-<section class="relative bg-[#FAF9F6] overflow-hidden min-h-screen lg:h-screen flex items-center justify-center pt-20 sm:pt-24 lg:pt-14 pb-8 lg:pb-0 border-b border-gray-200/60">
-    <!-- Decorative Ambient Glow Blobs -->
-    <div class="absolute top-[-15%] left-[-10%] w-[45vw] h-[45vw] bg-orange-200/35 rounded-full blur-[120px] mix-blend-multiply pointer-events-none"></div>
-    <div class="absolute bottom-[-15%] right-[-10%] w-[45vw] h-[45vw] bg-indigo-200/35 rounded-full blur-[120px] mix-blend-multiply pointer-events-none"></div>
+{{-- ============================================================ --}}
+{{-- 1. HERO — interactive neural field + live signal console     --}}
+{{-- ============================================================ --}}
+<section class="band-dark relative overflow-hidden pb-20 pt-32 sm:pt-36 lg:pb-28 lg:pt-40" aria-labelledby="hero-title">
+    <canvas data-neural-field class="absolute inset-0 -z-10 size-full opacity-0 transition-opacity duration-[1500ms] [&.is-live]:opacity-100" aria-hidden="true"></canvas>
+    <div class="grid-lines-dark absolute inset-0 -z-20" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-40 top-24 -z-10 size-[520px] rounded-full bg-signal/25 blur-[140px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-32 bottom-0 -z-10 size-[460px] rounded-full bg-cyan-signal/15 blur-[140px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink" aria-hidden="true"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
-            
-            {{-- Left: Typography & CTA --}}
-            <div class="w-full lg:w-1/2 max-w-xl relative z-20 shrink-0">
-                
-                {{-- Interactive Micro Badge --}}
-                <a href="{{ route('deals.index') }}" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 backdrop-blur-md border border-gray-200/90 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] hover:border-orange-300 hover:shadow-[0_4px_16px_-4px_rgba(249,115,22,0.15)] transition-all duration-300 group cursor-pointer mb-6">
-                    <span class="relative flex h-2.5 w-2.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
-                    </span>
-                    <span class="text-xs font-semibold tracking-wider text-gray-700 uppercase font-sans">AI Trends 2026</span>
-                    <span class="text-gray-300 font-light">|</span>
-                    <span class="text-xs font-medium text-orange-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                        Explore AI Deals
-                        <svg class="w-3 h-3 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </span>
+    <div class="shell grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+        {{-- Copy --}}
+        <div class="lg:col-span-7">
+            <a href="{{ route('posts.index', ['type' => 'news']) }}" data-reveal
+               class="group inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-2 pr-3.5 text-xs text-[#c9cfdc] backdrop-blur transition hover:border-signal/60 hover:bg-signal/10">
+                <span class="flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white">
+                    <span class="live-dot size-1.5"></span> Live
+                </span>
+                Independent AI news &amp; reviews
+                <span class="transition-transform group-hover:translate-x-0.5">→</span>
+            </a>
+
+            <h1 id="hero-title" data-split class="mt-7 text-[clamp(2.6rem,1.6rem+4.4vw,5.1rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-white">
+                Signal over noise in
+                <br class="hidden sm:block">
+                <span class="text-signal-gradient inline-block whitespace-nowrap" data-rotate-words='["AI news","AI tools","AI models","AI research"]'>AI news</span>
+            </h1>
+
+            <p data-reveal style="--reveal-delay: 380ms" class="mt-6 max-w-xl text-base leading-relaxed text-[#9aa3b8] sm:text-lg">
+                Hands-on tool reviews, sourced reporting and verified deals for people who build with AI. Every claim cited, every partnership disclosed.
+            </p>
+
+            <div data-reveal style="--reveal-delay: 480ms" class="mt-9 flex flex-wrap items-center gap-3">
+                <a href="#latest" data-magnetic class="btn btn-light">
+                    Read the latest
+                    <svg class="btn-arrow size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </a>
-
-                {{-- Headline with Editorial Serif & Italic Gradient Accent --}}
-                <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-bold text-gray-950 leading-[1.1] mb-5 font-serif tracking-tight">
-                    The World of AI,<br/>
-                    <span class="italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-stone-700 to-orange-600">
-                        At Your Fingertips.
-                    </span>
-                </h1>
-
-                {{-- Refined Editorial Description --}}
-                <p class="text-base sm:text-lg text-gray-600 mb-8 max-w-lg leading-relaxed font-light">
-                    <span class="font-normal text-gray-900">Built for creators and developers.</span> Discover breakthrough AI tools, independent benchmarks, and verified software discounts to stay ahead.
-                </p>
-
-                {{-- Interactive CTA Buttons --}}
-                <div class="flex flex-wrap items-center gap-4">
-                    <a href="#latest" 
-                       class="relative group overflow-hidden bg-gray-950 text-white px-8 py-3.5 rounded-full font-medium text-sm transition-all duration-300 shadow-[0_12px_24px_-8px_rgba(0,0,0,0.5)] hover:shadow-[0_20px_35px_-10px_rgba(0,0,0,0.65)] hover:-translate-y-0.5 active:translate-y-0 inline-flex items-center gap-2.5 whitespace-nowrap">
-                        <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none"></span>
-                        <span>Explore Articles</span>
-                        <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                        </svg>
-                    </a>
-
-                    <a href="{{ route('deals.index') }}" 
-                       class="group bg-white/90 backdrop-blur-sm text-gray-800 border border-gray-200/90 px-8 py-3.5 rounded-full font-medium text-sm transition-all duration-300 shadow-xs hover:bg-gray-900 hover:text-white hover:border-gray-900 hover:-translate-y-0.5 active:translate-y-0 inline-flex items-center gap-2 whitespace-nowrap">
-                        <span>Browse AI Deals</span>
-                        <svg class="w-4 h-4 transition-transform duration-300 text-gray-400 group-hover:text-white group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </a>
-                </div>
-
-                {{-- Micro Trust & Authority Proof --}}
-                <div class="mt-8 pt-5 border-t border-gray-200/60 flex flex-wrap items-center gap-5">
-                    <div class="flex items-center gap-2">
-                        <div class="flex -space-x-2">
-                            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-orange-500 to-amber-400 border-2 border-white flex items-center justify-center text-[9px] font-bold text-white shadow-xs">AI</div>
-                            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-500 border-2 border-white flex items-center justify-center text-[9px] font-bold text-white shadow-xs">LLM</div>
-                            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 border-2 border-white flex items-center justify-center text-[9px] font-bold text-white shadow-xs">PRO</div>
-                        </div>
-                        <span class="text-xs font-medium text-gray-700"><strong>Independent</strong> AI Reviews & Deals</span>
-                    </div>
-                    <div class="hidden sm:block h-3.5 w-px bg-gray-300"></div>
-                    <div class="flex items-center gap-1.5 text-xs text-gray-500">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Hands-on benchmarks & verified discounts</span>
-                    </div>
-                </div>
-
+                <a href="{{ route('posts.index', ['type' => 'review']) }}" class="btn btn-ghost-dark">Explore reviews</a>
+                <button type="button" data-dialog-open="search"
+                        class="hidden h-[46px] items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] pl-4 pr-2 text-sm text-[#7d8599] transition hover:border-white/25 hover:text-[#c9cfdc] md:inline-flex">
+                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    Search models, tools, news
+                    <kbd class="rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-[#9aa3b8]">Ctrl K</kbd>
+                </button>
             </div>
 
-            {{-- Right: Infinite Curved Path Image Carousel --}}
-            <div class="w-full lg:w-1/2 relative h-[520px] lg:h-[580px] overflow-hidden pointer-events-none select-none" id="curved-carousel">
-                @php
-                    $localCards = [
-                        asset('images/carousel/card-1.svg'),
-                        asset('images/carousel/card-2.svg'),
-                        asset('images/carousel/card-3.svg'),
-                        asset('images/carousel/card-5.svg'),
-                    ];
-                @endphp
-
-                @foreach($localCards as $index => $imgUrl)
-                    <div class="carousel-card-item absolute top-0 left-0 w-[260px] h-[170px] sm:w-[280px] sm:h-[185px] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_20px_50px_-10px_rgba(0,0,0,0.25)] border-4 border-white pointer-events-none select-none bg-[#111827]" 
-                         style="will-change: transform, opacity; opacity: 0; transform-origin: center center;">
-                        <img src="{{ $imgUrl }}" 
-                             alt="AI Hub Visual {{ $index + 1 }}" 
-                             class="w-full h-full object-cover pointer-events-none select-none block"
-                             loading="eager">
+            <dl data-reveal-group="90" class="mt-14 grid max-w-xl grid-cols-2 gap-x-8 gap-y-6 border-t border-white/10 pt-8 sm:grid-cols-4">
+                @foreach([
+                    ['Stories published', $stats['articles']],
+                    ['Tools reviewed', $stats['reviews']],
+                    ['Live deals', $stats['deals']],
+                    ['Topics tracked', $stats['topics']],
+                ] as [$statLabel, $statValue])
+                    <div data-reveal>
+                        <dt class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7d8599]">{{ $statLabel }}</dt>
+                        <dd class="mt-1.5 font-display text-3xl font-semibold tracking-tight text-white" data-count="{{ $statValue }}">{{ number_format($statValue) }}</dd>
                     </div>
                 @endforeach
+            </dl>
+        </div>
+
+        {{-- Live signal console --}}
+        <div class="lg:col-span-5" data-reveal style="--reveal-delay: 300ms">
+            <div data-tilt="5" class="glass-dark relative overflow-hidden rounded-3xl">
+                <div class="console-scan" aria-hidden="true"></div>
+
+                <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
+                    <div class="flex items-center gap-1.5" aria-hidden="true">
+                        <span class="size-2.5 rounded-full bg-white/15"></span>
+                        <span class="size-2.5 rounded-full bg-white/15"></span>
+                        <span class="size-2.5 rounded-full bg-white/15"></span>
+                    </div>
+                    <span class="font-mono text-[11px] text-[#7d8599]">signal-feed / latest</span>
+                    <span class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
+                        <span class="live-dot size-1.5"></span> Live
+                    </span>
+                </div>
+
+                <ol class="divide-y divide-white/[0.06]">
+                    @forelse($latestPosts->take(4) as $consolePost)
+                        <li class="group relative px-5 py-4 transition hover:bg-white/[0.03]">
+                            <div class="flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em]">
+                                <span class="text-[#8b8bff]">{{ $consolePost->category->name ?? $consolePost->typeLabel() }}</span>
+                                <time datetime="{{ $consolePost->published_at?->toIso8601String() }}" class="text-[#5f6779]">{{ $consolePost->published_at?->diffForHumans(short: true) }}</time>
+                            </div>
+                            <a href="{{ route('posts.show', $consolePost->slug) }}" class="mt-1.5 block text-[15px] font-medium leading-snug text-[#e7eaf3] transition-colors after:absolute after:inset-0 group-hover:text-white">
+                                <span @if($loop->first) data-typewriter="900" @endif>{{ $consolePost->title }}</span>
+                            </a>
+                            @if($loop->first)
+                                <div class="signal-bar mt-3" aria-hidden="true"><span></span></div>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="px-5 py-10 text-center text-sm text-[#7d8599]">New stories are on the way.</li>
+                    @endforelse
+                </ol>
+
+                <div class="flex items-center justify-between border-t border-white/[0.07] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5f6779]">
+                    <span>Sources cited in every story</span>
+                    <a href="{{ route('posts.index') }}" class="text-[#9aa3b8] transition hover:text-white">All stories →</a>
+                </div>
             </div>
-
-            @push('scripts')
-            <script>
-            (function() {
-                function initCurvedCarousel() {
-                    const container = document.getElementById('curved-carousel');
-                    if (!container) return;
-
-                    const items = Array.from(container.querySelectorAll('.carousel-card-item'));
-                    if (!items.length) return;
-
-                    let progressList = items.map((_, i) => i / items.length);
-                    const speed = 0.0016; 
-                    let lastTimestamp = performance.now();
-
-                    function step(now) {
-                        const delta = Math.min((now - lastTimestamp) / 16.666, 3.0);
-                        lastTimestamp = now;
-
-                        const w = container.offsetWidth || 500;
-                        const h = container.offsetHeight || 580;
-                        
-                        const cardW = items[0].offsetWidth || 280;
-                        const cardH = items[0].offsetHeight || 185;
-
-                        const startX = w * 0.18;
-                        const startY = -cardH * 0.50;
-                        
-                        const arcWidth = w * 1.15; 
-                        const arcHeight = h * 0.88;
-
-                        progressList = progressList.map(p => {
-                            let np = p + (speed * delta);
-                            return np >= 1 ? np - 1 : np;
-                        });
-
-                        for (let i = 0; i < items.length; i++) {
-                            const item = items[i];
-                            const p = progressList[i];
-                            const theta = p * (Math.PI / 2);
-
-                            const x = startX + arcWidth * (1 - Math.cos(theta));
-                            const y = startY + arcHeight * Math.sin(theta);
-
-                            let scale;
-                            if (p <= 0.48) {
-                                scale = 0.45 + (0.73 * Math.sin(p * Math.PI));
-                            } else {
-                                const exitT = (p - 0.48) / 0.52;
-                                scale = 1.18 - (0.83 * Math.pow(exitT, 0.75));
-                            }
-
-                            let opacity;
-                            if (p < 0.20) {
-                                opacity = p / 0.20;
-                            } else if (p <= 0.55) {
-                                opacity = 1.0;
-                            } else {
-                                const fadeT = (p - 0.55) / 0.35;
-                                opacity = Math.max(0, 1.0 - Math.pow(Math.min(fadeT, 1.0), 0.85));
-                            }
-
-                            const rotate = -8 + (24 * p);
-                            const zIndex = Math.round((1 - Math.abs(p - 0.48)) * 100);
-
-                            const posX = (x - cardW / 2).toFixed(1);
-                            const posY = (y - cardH / 2).toFixed(1);
-
-                            item.style.transform = `translate(${posX}px, ${posY}px) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(1)}deg)`;
-                            item.style.opacity = opacity.toFixed(3);
-                            item.style.zIndex = zIndex;
-                        }
-
-                        requestAnimationFrame(step);
-                    }
-
-                    requestAnimationFrame(step);
-                }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', initCurvedCarousel);
-                } else {
-                    initCurvedCarousel();
-                }
-            })();
-            </script>
-            @endpush
-            
         </div>
     </div>
 </section>
 
-{{-- ======================================================== --}}
-{{-- 1B. FEATURED AI SPOTLIGHTS (DEDICATED 3-COLUMN ROW)       --}}
-{{-- ======================================================== --}}
+{{-- ============================================================ --}}
+{{-- 2. TOPIC TICKER                                              --}}
+{{-- ============================================================ --}}
+@if($categories->count() > 0)
+<section aria-label="Browse by topic" class="border-b border-line bg-white py-5">
+    <div class="marquee">
+        @foreach([false, true] as $isClone)
+            <ul class="marquee-track" @if($isClone) aria-hidden="true" @endif>
+                @foreach($categories as $category)
+                    <li class="flex items-center gap-2.5 whitespace-nowrap">
+                        <a href="{{ route('categories.show', $category->slug) }}" @if($isClone) tabindex="-1" @endif
+                           class="font-display text-lg font-medium tracking-tight text-[#3b4252] transition hover:text-signal">
+                            {{ $category->name }}
+                        </a>
+                        <sup class="font-mono text-[10px] text-[#8b93a7]">{{ $category->posts_count }}</sup>
+                        <span class="ml-8 text-signal/40" aria-hidden="true">✦</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- ============================================================ --}}
+{{-- 3. SPOTLIGHT REVIEWS                                          --}}
+{{-- ============================================================ --}}
 @include('spotlights.partials._home_row', ['spotlights' => $spotlights ?? []])
 
-{{-- ======================================================== --}}
-{{-- 2. EDITOR'S PICKS / FEATURED STORIES (MAGAZINE GRID)     --}}
-{{-- ======================================================== --}}
+{{-- ============================================================ --}}
+{{-- 4. EDITOR'S PICKS — bento grid                                --}}
+{{-- ============================================================ --}}
 @if($featuredPosts->count() > 0)
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
-    <div class="flex flex-wrap items-end justify-between mb-8 border-b border-gray-200 pb-4">
+@php
+    $mainFeatured = $featuredPosts->first();
+    $sideFeatured = $featuredPosts->slice(1, 3);
+    $mainImage = $mainFeatured->featuredImageUrl();
+@endphp
+<section class="shell pt-24" aria-labelledby="picks-title">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4" data-reveal>
         <div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-950 font-serif tracking-tight">Editor's Picks</h2>
-            <p class="text-sm text-gray-500 mt-1">In-depth benchmarks, flagship model comparisons, and essential guides.</p>
+            <span class="eyebrow">Editor's picks</span>
+            <h2 id="picks-title" class="section-title mt-3">Stories worth your full attention</h2>
         </div>
-        <a href="{{ route('posts.index', ['type' => 'review']) }}" class="text-sm font-semibold text-gray-700 hover:text-orange-600 flex items-center gap-1 transition">
-            <span>All Reviews</span>
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="{{ route('posts.index') }}" class="btn btn-ghost">
+            All stories
+            <svg class="btn-arrow size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </a>
     </div>
 
-    @php
-        $mainFeatured = $featuredPosts->first();
-        $sideFeatured = $featuredPosts->slice(1, 3);
-    @endphp
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {{-- Left Spotlight Card (7 cols) --}}
-        @if($mainFeatured)
-        <article class="relative lg:col-span-7 bg-white rounded-2xl border border-gray-200/90 shadow-xs hover:shadow-xl hover:border-gray-300 hover:scale-[1.03] hover:-translate-y-1 hover:z-20 transition-all duration-300 ease-out overflow-hidden flex flex-col justify-between group">
-            <div>
-                <a href="{{ route('posts.show', $mainFeatured->slug) }}" class="block aspect-[16/9] bg-slate-900 overflow-hidden relative">
-                    @if($mainFeatured->featured_image)
-                        <img src="{{ Storage::url($mainFeatured->featured_image) }}"
-                             alt="{{ $mainFeatured->title }}"
-                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-                    @else
-                        <div class="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex flex-col items-center justify-center p-6 text-center group-hover:scale-110 transition-transform duration-500">
-                            <span class="text-xs font-bold tracking-[0.25em] uppercase text-orange-400 mb-2">FEATURED STORY</span>
-                            <span class="text-base font-semibold text-white/90 line-clamp-2 max-w-md">{{ $mainFeatured->category->name ?? 'AI Analysis' }}</span>
-                        </div>
-                    @endif
-                </a>
-
-                <div class="p-6 sm:p-8">
-                    <div class="flex items-center gap-2.5 mb-3">
-                        @if($mainFeatured->category)
-                            <a href="{{ route('categories.show', $mainFeatured->category->slug) }}"
-                               class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full hover:bg-indigo-100 transition">
-                                {{ $mainFeatured->category->name }}
-                            </a>
-                        @endif
-                        <span class="text-xs text-gray-400 uppercase font-medium tracking-wider">
-                            {{ ucfirst($mainFeatured->type ?? 'article') }}
-                        </span>
-                    </div>
-
-                    <h3 class="text-xl sm:text-2xl font-bold text-gray-950 group-hover:text-orange-600 transition leading-snug mb-3">
-                        <a href="{{ route('posts.show', $mainFeatured->slug) }}">
-                            {{ $mainFeatured->title }}
-                        </a>
-                    </h3>
-
-                    <p class="text-sm sm:text-base text-gray-600 leading-relaxed line-clamp-3">
-                        {{ $mainFeatured->excerpt ?? Str::limit(strip_tags($mainFeatured->content), 160) }}
-                    </p>
-                </div>
+    <div class="grid gap-5 lg:grid-cols-12">
+        <article data-reveal data-glow class="card group relative overflow-hidden border-transparent bg-ink lg:col-span-7 lg:row-span-3">
+            <div class="card-media relative aspect-[16/11] lg:absolute lg:inset-0 lg:aspect-auto">
+                @if($mainImage)
+                    <img src="{{ $mainImage }}" alt="{{ $mainFeatured->title }}" width="1200" height="800" loading="lazy" decoding="async" class="size-full object-cover">
+                @else
+                    <div class="grid-lines-dark size-full bg-ink"></div>
+                @endif
+                <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-transparent"></div>
             </div>
-
-            <div class="px-6 sm:px-8 pb-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                <div class="flex items-center gap-2">
-                    <span class="font-semibold text-gray-800">{{ $mainFeatured->author->name ?? 'Editorial Team' }}</span>
-                    <span>•</span>
-                    <span>{{ $mainFeatured->published_at?->format('M d, Y') }}</span>
+            <div class="relative flex h-full flex-col justify-end p-6 sm:p-9 lg:min-h-[560px]">
+                <div class="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#c9cfdc]">
+                    <span class="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">{{ $mainFeatured->typeLabel() }}</span>
+                    @if($mainFeatured->category)
+                        <span>{{ $mainFeatured->category->name }}</span>
+                    @endif
                 </div>
-                <span class="font-semibold text-gray-900 group-hover:text-orange-600 transition">Read story →</span>
+                <h3 class="mt-4 max-w-2xl text-2xl font-semibold leading-tight text-white sm:text-[2rem]">
+                    <a href="{{ route('posts.show', $mainFeatured->slug) }}" class="after:absolute after:inset-0">{{ $mainFeatured->title }}</a>
+                </h3>
+                <p class="mt-3 line-clamp-2 max-w-xl text-sm leading-relaxed text-[#c9cfdc] sm:text-base">
+                    {{ $mainFeatured->excerpt ?: Str::limit(strip_tags($mainFeatured->content), 160) }}
+                </p>
+                <div class="mt-6 flex items-center gap-3 text-xs text-[#9aa3b8]">
+                    <span class="font-medium text-white">{{ $mainFeatured->author->name ?? 'Daniel Carter' }}</span>
+                    <span class="font-mono">{{ $mainFeatured->published_at?->format('M j, Y') }} · {{ $mainFeatured->readingMinutes() }} min read</span>
+                </div>
             </div>
         </article>
-        @endif
 
-        {{-- Right Side Stories Stack (5 cols) --}}
-        <div class="lg:col-span-5 flex flex-col justify-between gap-4">
-            @foreach($sideFeatured as $sidePost)
-                <article class="relative bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-gray-300 hover:scale-[1.05] hover:-translate-y-0.5 hover:z-20 transition-all duration-300 ease-out flex items-start gap-4 group flex-1">
-                    <a href="{{ route('posts.show', $sidePost->slug) }}" class="w-28 h-24 sm:w-32 sm:h-24 rounded-xl overflow-hidden bg-slate-900 shrink-0 block">
-                        @if($sidePost->featured_image)
-                            <img src="{{ Storage::url($sidePost->featured_image) }}"
-                                 alt="{{ $sidePost->title }}"
-                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-                        @else
-                            <div class="w-full h-full bg-gradient-to-br from-slate-900 to-indigo-950 flex flex-col items-center justify-center p-2 text-center group-hover:scale-110 transition-transform duration-300">
-                                <span class="text-[9px] font-bold tracking-widest uppercase text-orange-400">AI HUB</span>
-                                <span class="text-[10px] font-medium text-white/80 mt-0.5 line-clamp-1">{{ $sidePost->category->name ?? 'News' }}</span>
-                            </div>
-                        @endif
-                    </a>
-
-                    <div class="min-w-0 flex-1 flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1.5">
-                                @if($sidePost->category)
-                                    <span class="text-[11px] font-semibold text-indigo-600">{{ $sidePost->category->name }}</span>
-                                    <span class="text-gray-300">•</span>
-                                @endif
-                                <span class="text-[11px] text-gray-400">{{ $sidePost->published_at?->format('M d, Y') }}</span>
-                            </div>
-
-                            <h3 class="text-sm sm:text-base font-bold text-gray-900 group-hover:text-orange-600 transition line-clamp-2 leading-snug">
-                                <a href="{{ route('posts.show', $sidePost->slug) }}">
-                                    {{ $sidePost->title }}
-                                </a>
-                            </h3>
-                        </div>
-
-                        <div class="mt-2 flex items-center justify-between text-[11px] text-gray-400">
-                            <span>{{ ucfirst($sidePost->type ?? 'Article') }}</span>
-                            <span>{{ number_format($sidePost->views_count) }} views</span>
-                        </div>
-                    </div>
-                </article>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-{{-- ======================================================== --}}
-{{-- 3. EXCLUSIVE AI DEALS & PROMO CODES SHOWCASE             --}}
-{{-- ======================================================== --}}
-@if($featuredDeals->count() > 0)
-<section class="bg-white border-y border-gray-200/80 py-16 my-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/70 text-[#E11D48] text-xs font-bold uppercase tracking-wider mb-3">
-                    <span>Verified Partner Offers</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-gray-950 font-serif tracking-tight">
-                    Exclusive AI Tool Deals & Discounts
-                </h2>
-                <p class="text-sm sm:text-base text-gray-500 mt-1">
-                    Save up to 70% on top-rated AI coding assistants, writing workspaces, and generative media platforms.
-                </p>
-            </div>
-
-            <a href="{{ route('deals.index') }}"
-               class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gray-950 hover:bg-gray-800 text-white text-xs sm:text-sm font-semibold transition shrink-0 self-start sm:self-auto">
-                <span>View All Deals</span>
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($featuredDeals as $deal)
-                @include('deals._card', ['deal' => $deal])
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
-
-{{-- ======================================================== --}}
-{{-- 4. LATEST ARTICLES (9 POSTS, NO PAGINATION)              --}}
-{{-- ======================================================== --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="latest">
-    {{-- Categories Filter Bar --}}
-    @if($categories->count() > 0)
-    <section class="mb-12">
-        <div class="flex flex-wrap items-center gap-2.5">
-            <span class="text-xs font-semibold text-gray-400 mr-2 uppercase tracking-wider">Browse by Topic:</span>
-            <a href="{{ route('posts.index') }}" class="px-4 py-2 bg-gray-900 text-white rounded-full text-xs sm:text-sm font-medium hover:bg-gray-800 transition shadow-2xs">
-                All Topics
-            </a>
-            @foreach($categories as $category)
-                <a href="{{ route('categories.show', $category->slug) }}"
-                   class="px-4 py-2 bg-white text-gray-600 rounded-full text-xs sm:text-sm font-medium border border-gray-200 hover:border-gray-900 hover:text-gray-900 transition shadow-2xs">
-                    {{ $category->name }} <span class="ml-1 text-gray-400">({{ $category->posts_count }})</span>
-                </a>
-            @endforeach
-        </div>
-    </section>
-    @endif
-
-    {{-- Latest 9 Articles Grid --}}
-    <section>
-        <div class="flex flex-wrap items-end justify-between mb-8 border-b border-gray-200 pb-4">
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-gray-950 font-serif tracking-tight">Latest Articles</h2>
-                <p class="text-sm text-gray-500 mt-1">Fresh news, tutorials, and practical workflows from our editorial desk.</p>
-            </div>
-            <a href="{{ route('posts.index') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center group">
-                <span>View all articles</span>
-                <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-            </a>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @forelse($latestPosts as $post)
-                @include('posts._card', ['post' => $post])
-            @empty
-                <div class="col-span-3 text-center py-16 text-gray-500 bg-gray-50 rounded-2xl border border-gray-100">
-                    <p class="text-lg">No articles published yet.</p>
-                </div>
-            @endforelse
-        </div>
-
-        <div class="mt-10 text-center">
-            <a href="{{ route('posts.index') }}"
-               class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-gray-300 hover:border-gray-900 hover:bg-gray-900 hover:text-white text-gray-800 text-sm font-semibold transition shadow-2xs">
-                <span>Explore Full Article Archive</span>
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
-        </div>
-    </section>
-
-    {{-- ======================================================== --}}
-    {{-- 5. WEEKLY AI BRIEFING & DEALS NEWSLETTER BANNER          --}}
-    {{-- ======================================================== --}}
-    <section class="mt-20">
-        <div class="bg-gray-950 rounded-3xl p-8 sm:p-12 lg:p-14 border border-gray-800 shadow-lg relative overflow-hidden">
-            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-7">
-                    <span class="inline-block text-xs font-bold uppercase tracking-widest text-orange-400 mb-2">
-                        Weekly AI Briefing
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-3">
-                        Get Verified AI Tool Deals & Benchmarks in Your Inbox
-                    </h2>
-                    <p class="text-gray-400 text-sm sm:text-base leading-relaxed max-w-xl">
-                        Join developers, founders, and creators receiving our curated weekly digest of newly tested AI software, prompt engineering guides, and exclusive partner promo codes.
-                    </p>
-                </div>
-
-                <div class="lg:col-span-5">
-                    @if(session('success'))
-                        <div class="bg-emerald-950/90 border border-emerald-700 text-emerald-200 px-4 py-3.5 rounded-2xl text-sm mb-4">
-                            {{ session('success') }}
-                        </div>
+        @foreach($sideFeatured as $sidePost)
+            @php $sideImage = $sidePost->featuredImageUrl(); @endphp
+            <article data-reveal data-glow style="--reveal-delay: {{ ($loop->index + 1) * 90 }}ms" class="card card-lift group flex gap-4 p-3.5 lg:col-span-5">
+                <div class="card-media aspect-square w-28 shrink-0 rounded-xl sm:w-32">
+                    @if($sideImage)
+                        <img src="{{ $sideImage }}" alt="" width="256" height="256" loading="lazy" decoding="async" class="size-full object-cover">
+                    @else
+                        <div class="grid-lines-dark size-full bg-ink"></div>
                     @endif
-
-                    <form action="{{ route('newsletter.subscribe') }}" method="POST" class="flex flex-col sm:flex-row gap-3">
-                        @csrf
-                        <div class="flex-1">
-                            <label for="newsletter-email" class="sr-only">Email address</label>
-                            <input type="email"
-                                   id="newsletter-email"
-                                   name="email"
-                                   required
-                                   placeholder="Enter your work email..."
-                                   class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-white placeholder-gray-400 text-sm focus:outline-none focus:border-orange-400 focus:bg-white/15 transition">
-                        </div>
-                        <button type="submit"
-                                class="px-6 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm transition cursor-pointer whitespace-nowrap shadow-xs">
-                            Subscribe Free
-                        </button>
-                    </form>
-                    <p class="text-[11px] text-gray-500 mt-3">
-                        No spam. Unsubscribe anytime. Read our <a href="{{ route('pages.show', 'privacy-policy') }}" class="text-gray-400 underline hover:text-white">Privacy Policy</a>.
-                    </p>
                 </div>
+                <div class="flex min-w-0 flex-col justify-center py-1 pr-2">
+                    <span class="eyebrow">{{ $sidePost->category->name ?? $sidePost->typeLabel() }}</span>
+                    <h3 class="mt-2 line-clamp-2 text-[15px] font-semibold leading-snug text-ink transition-colors group-hover:text-signal sm:text-base">
+                        <a href="{{ route('posts.show', $sidePost->slug) }}" class="after:absolute after:inset-0">{{ $sidePost->title }}</a>
+                    </h3>
+                    <span class="mt-2 font-mono text-[11px] text-[#8b93a7]">{{ $sidePost->published_at?->format('M j, Y') }} · {{ $sidePost->readingMinutes() }} min</span>
+                </div>
+            </article>
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- ============================================================ --}}
+{{-- 5. HOW WE WORK — trust & methodology (E-E-A-T)                --}}
+{{-- ============================================================ --}}
+<section class="shell pt-24" aria-labelledby="method-title">
+    <div class="card overflow-hidden">
+        <div class="grid-lines pointer-events-none absolute inset-0" aria-hidden="true"></div>
+        <div class="relative grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
+            <div class="lg:col-span-4" data-reveal>
+                <span class="eyebrow">How we work</span>
+                <h2 id="method-title" class="section-title mt-3">Built on evidence, not hype.</h2>
+                <a href="{{ route('pages.show', 'about-us') }}" class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-signal hover:underline">
+                    Read our methodology →
+                </a>
+            </div>
+            <ol class="grid gap-4 sm:grid-cols-3 lg:col-span-8" data-reveal-group="110">
+                @foreach([
+                    ['01', 'Hands-on testing', 'We sign up, run real tasks and score each tool on a published rubric.'],
+                    ['02', 'Sourced claims', 'Vendor numbers are labelled as vendor claims. Our own findings are marked as ours.'],
+                    ['03', 'Disclosed links', 'Partner links are flagged. Commissions never change a score.'],
+                ] as [$stepNumber, $stepTitle, $stepText])
+                    <li data-reveal class="rounded-2xl border border-line bg-paper/70 p-5 backdrop-blur">
+                        <span class="font-mono text-xs text-signal">{{ $stepNumber }}</span>
+                        <h3 class="mt-3 text-base font-semibold text-ink">{{ $stepTitle }}</h3>
+                        <p class="mt-1.5 text-sm leading-relaxed text-[#5a6275]">{{ $stepText }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </div>
+</section>
+
+{{-- ============================================================ --}}
+{{-- 6. LATEST STORIES                                             --}}
+{{-- ============================================================ --}}
+<section id="latest" class="shell scroll-mt-24 pt-24" aria-labelledby="latest-title">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-6" data-reveal>
+        <div>
+            <span class="eyebrow">Latest</span>
+            <h2 id="latest-title" class="section-title mt-3">Fresh from the desk</h2>
+        </div>
+        @if($categories->count() > 0)
+            <nav aria-label="Topics" class="flex flex-wrap gap-2">
+                <a href="{{ route('posts.index') }}" class="chip chip-active">All</a>
+                @foreach($categories->take(6) as $category)
+                    <a href="{{ route('categories.show', $category->slug) }}" class="chip">{{ $category->name }}</a>
+                @endforeach
+            </nav>
+        @endif
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal-group="80">
+        @forelse($latestPosts as $post)
+            @include('posts._card', ['post' => $post])
+        @empty
+            <p class="col-span-full rounded-2xl border border-line bg-white py-16 text-center text-[#5a6275]">No articles published yet.</p>
+        @endforelse
+    </div>
+
+    <div class="mt-12 flex justify-center" data-reveal>
+        <a href="{{ route('posts.index') }}" class="btn btn-ghost">
+            Browse the full archive
+            <svg class="btn-arrow size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+    </div>
+</section>
+
+{{-- ============================================================ --}}
+{{-- 7. DEALS                                                      --}}
+{{-- ============================================================ --}}
+@if($featuredDeals->count() > 0)
+<section class="shell pt-24" aria-labelledby="deals-title">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <div>
+            <span class="eyebrow">Partner offers</span>
+            <h2 id="deals-title" class="section-title mt-3">AI tool deals, checked by hand</h2>
+            <p class="section-lede">Discounts and promo codes on tools we cover. <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="underline decoration-line underline-offset-4 hover:text-ink">How we earn</a>.</p>
+        </div>
+        <a href="{{ route('deals.index') }}" class="btn btn-ghost">
+            All deals
+            <svg class="btn-arrow size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal-group="80">
+        @foreach($featuredDeals as $deal)
+            @include('deals._card', ['deal' => $deal])
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- ============================================================ --}}
+{{-- 8. NEWSLETTER                                                 --}}
+{{-- ============================================================ --}}
+<section class="shell pt-24" aria-labelledby="newsletter-title">
+    <div class="band-dark rounded-[2rem] px-6 py-14 sm:px-12 sm:py-16" data-reveal>
+        <canvas data-neural-field class="absolute inset-0 -z-10 size-full opacity-0 transition-opacity duration-1000 [&.is-live]:opacity-60" aria-hidden="true"></canvas>
+        <div class="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+                <span class="eyebrow eyebrow-dark">The weekly brief</span>
+                <h2 id="newsletter-title" class="mt-3 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">Five minutes. Every signal that mattered in AI this week.</h2>
+            </div>
+            <div>
+                <form action="{{ route('newsletter.subscribe') }}" method="POST" class="flex flex-col gap-2.5 sm:flex-row">
+                    @csrf
+                    <label for="newsletter-email" class="sr-only">Email address</label>
+                    <input type="email" id="newsletter-email" name="email" required placeholder="you@company.com" class="input-field input-dark sm:flex-1">
+                    <button type="submit" class="btn btn-light" data-magnetic>Subscribe free</button>
+                </form>
+                <p class="mt-3 text-xs text-[#7d8599]">No spam. Unsubscribe anytime. Read our <a href="{{ route('pages.show', 'privacy-policy') }}" class="underline hover:text-white">Privacy Policy</a>.</p>
             </div>
         </div>
-    </section>
-</div>
+    </div>
+</section>
 @endsection

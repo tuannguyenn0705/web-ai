@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DealController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
@@ -117,6 +118,10 @@ Route::get('/tags/{slug}', [TagController::class, 'show'])->name('tags.show');
 // Static Pages & Sitemap
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Feeds & AI-answer-engine discovery (GEO)
+Route::get('/feed.xml', [FeedController::class, 'rss'])->name('feed');
+Route::get('/llms.txt', [FeedController::class, 'llms'])->name('llms');
 
 // Newsletter Subscription
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
